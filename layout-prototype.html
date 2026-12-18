@@ -466,7 +466,6 @@ tr.open .cr-tg svg{transform:none}
 .sm-st{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;font-weight:500;white-space:nowrap;border:0}
 .sm-st.draft{background:#f1f3f6;color:#4b5563}
 .sm-st.ready{background:#e7f7ee;color:#15803d}
-.sm-st.monitoring{background:var(--accent-bg);color:#1d4ed8}
 button.sm-st{cursor:pointer}
 button.sm-st:hover{filter:brightness(.97)}
 .sm-crab{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;color:var(--text-2)}
@@ -582,7 +581,11 @@ tr.dragging td{opacity:.45}
 .sm-url.dup{background:#fdecec;color:#b91c1c}
 .sm-gcnt{color:var(--muted);font-weight:400;font-size:12px;white-space:nowrap;flex:none}
 .sm-kt{overflow:hidden;text-overflow:ellipsis;min-width:0;cursor:default}
-.sm-main{color:var(--star);flex:none;display:grid;place-items:center}
+.sm-ktype{height:20px;padding:0 8px;border-radius:10px;border:1px solid transparent;background:#f1f3f6;color:#6b7280;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.sm-ktype.main{background:var(--accent-bg);color:#1d4ed8;font-weight:500}
+.sm-ktype:hover{border-color:#c7cdd6}
+.sm-gtype{font-size:12px;color:var(--muted);white-space:nowrap}
+.sm-gtype.warn{color:#b45309}
 .sm-copy{width:20px;height:20px;border:0;background:none;border-radius:5px;color:#b3b9c4;display:grid;place-items:center;flex:none;opacity:0}
 tr.sm-k:hover .sm-copy{opacity:1}
 .sm-copy:hover{background:var(--hover);color:var(--text)}
@@ -2197,12 +2200,31 @@ const SEM = (() => {
   const USER = 'Сергей';   // текущий пользователь (в CRM — из сессии)
   const ENG = { google: { id: 'google', label: 'Google', short: 'G' }, yandex: { id: 'yandex', label: 'Яндекс', short: 'Я' } };
   const ENG_ALIAS = { google: 'google', g: 'google', 'гугл': 'google', 'google.com': 'google', yandex: 'yandex', 'яндекс': 'yandex', 'я': 'yandex', y: 'yandex', 'yandex.ru': 'yandex' };
-  const GEO = { CZ: 'Чехия', SK: 'Словакия', PL: 'Польша', RO: 'Румыния', SE: 'Швеция', FI: 'Финляндия', NO: 'Норвегия', DK: 'Дания', DE: 'Германия', AT: 'Австрия', CH: 'Швейцария', NL: 'Нидерланды', BE: 'Бельгия', FR: 'Франция', IT: 'Италия', ES: 'Испания', PT: 'Португалия', GR: 'Греция', HU: 'Венгрия', BG: 'Болгария', HR: 'Хорватия', SI: 'Словения', RS: 'Сербия', LT: 'Литва', LV: 'Латвия', EE: 'Эстония', IE: 'Ирландия', GB: 'Великобритания', US: 'США', CA: 'Канада', AU: 'Австралия', NZ: 'Новая Зеландия', BR: 'Бразилия', MX: 'Мексика', AR: 'Аргентина', CL: 'Чили', PE: 'Перу', CO: 'Колумбия', IN: 'Индия', JP: 'Япония', TR: 'Турция', RU: 'Россия', KZ: 'Казахстан', BY: 'Беларусь', UZ: 'Узбекистан' };
+  const GEO = { CZ: 'Чехия', SK: 'Словакия', PL: 'Польша', RO: 'Румыния', SE: 'Швеция', FI: 'Финляндия', NO: 'Норвегия', DK: 'Дания', DE: 'Германия', AT: 'Австрия', CH: 'Швейцария', NL: 'Нидерланды', BE: 'Бельгия', FR: 'Франция', IT: 'Италия', ES: 'Испания', PT: 'Португалия', GR: 'Греция', HU: 'Венгрия', BG: 'Болгария', HR: 'Хорватия', SI: 'Словения', RS: 'Сербия', LT: 'Литва', LV: 'Латвия', EE: 'Эстония', IE: 'Ирландия', GB: 'Великобритания', US: 'США', CA: 'Канада', AU: 'Австралия', NZ: 'Новая Зеландия', BR: 'Бразилия', MX: 'Мексика', AR: 'Аргентина', CL: 'Чили', PE: 'Перу', CO: 'Колумбия', IN: 'Индия', JP: 'Япония', TR: 'Турция', RU: 'Россия', KZ: 'Казахстан', BY: 'Беларусь', UZ: 'Узбекистан', KE: 'Кения', NG: 'Нигерия', ZA: 'ЮАР' };
   const GEO_ALIAS = (() => {
     const a = {}; for (const [c, n] of Object.entries(GEO)) { a[c.toLowerCase()] = c; a[n.toLowerCase()] = c; }
     Object.assign(a, { czechia: 'CZ', 'czech republic': 'CZ', 'česko': 'CZ', 'česká republika': 'CZ', slovakia: 'SK', slovensko: 'SK', poland: 'PL', polska: 'PL', romania: 'RO', 'românia': 'RO', sweden: 'SE', sverige: 'SE', finland: 'FI', suomi: 'FI', norway: 'NO', norge: 'NO', denmark: 'DK', danmark: 'DK', germany: 'DE', deutschland: 'DE', austria: 'AT', 'österreich': 'AT', switzerland: 'CH', schweiz: 'CH', netherlands: 'NL', nederland: 'NL', belgium: 'BE', france: 'FR', italy: 'IT', italia: 'IT', spain: 'ES', 'españa': 'ES', portugal: 'PT', greece: 'GR', hungary: 'HU', 'magyarország': 'HU', 'united kingdom': 'GB', uk: 'GB', 'great britain': 'GB', england: 'GB', 'united states': 'US', usa: 'US', canada: 'CA', australia: 'AU', 'new zealand': 'NZ', brazil: 'BR', brasil: 'BR', mexico: 'MX', 'méxico': 'MX', india: 'IN', japan: 'JP', turkey: 'TR', 'türkiye': 'TR', russia: 'RU', 'рф': 'RU', kazakhstan: 'KZ', belarus: 'BY', ireland: 'IE', chile: 'CL', argentina: 'AR', peru: 'PE', colombia: 'CO' });
+    Object.assign(a, { kenya: 'KE', nigeria: 'NG', 'south africa': 'ZA' });
     return a;
   })();
+  /* Язык-гео группы и ключа: «язык-СТРАНА» (BCP 47: язык ISO 639-1 + страна ISO 3166-1) — cs-CZ, en-KE, sw-KE.
+     Одна страна может быть в нескольких срезах на разных языках (Кения: en-KE и sw-KE). */
+  const LANGS = { cs: 'чешский', sk: 'словацкий', pl: 'польский', ro: 'румынский', sv: 'шведский', fi: 'финский', nb: 'норвежский', da: 'датский', de: 'немецкий', fr: 'французский', it: 'итальянский', nl: 'нидерландский', es: 'испанский', pt: 'португальский', el: 'греческий', hu: 'венгерский', bg: 'болгарский', hr: 'хорватский', sl: 'словенский', sr: 'сербский', lt: 'литовский', lv: 'латышский', et: 'эстонский', ga: 'ирландский', en: 'английский', ja: 'японский', tr: 'турецкий', ru: 'русский', kk: 'казахский', be: 'белорусский', uz: 'узбекский', hi: 'хинди', sw: 'суахили', yo: 'йоруба', ha: 'хауса', zu: 'зулу', af: 'африкаанс' };
+  const LANG_OF = { CZ: 'cs', SK: 'sk', PL: 'pl', RO: 'ro', SE: 'sv', FI: 'fi', NO: 'nb', DK: 'da', DE: 'de', AT: 'de', CH: 'de', NL: 'nl', BE: 'nl', FR: 'fr', IT: 'it', ES: 'es', PT: 'pt', GR: 'el', HU: 'hu', BG: 'bg', HR: 'hr', SI: 'sl', RS: 'sr', LT: 'lt', LV: 'lv', EE: 'et', IE: 'en', GB: 'en', US: 'en', CA: 'en', AU: 'en', NZ: 'en', BR: 'pt', MX: 'es', AR: 'es', CL: 'es', PE: 'es', CO: 'es', IN: 'en', JP: 'ja', TR: 'tr', RU: 'ru', KZ: 'ru', BY: 'ru', UZ: 'uz', KE: 'en', NG: 'en', ZA: 'en' };   // основной язык страны — если в файле указана только страна
+  const LANG_MORE = { KE: ['sw'], CH: ['fr', 'it'], BE: ['fr'], CA: ['fr'], FI: ['sv'], IE: ['ga'], KZ: ['kk'], BY: ['be'], IN: ['hi'], NG: ['yo', 'ha'], ZA: ['af', 'zu'] };
+  const ctryOf = loc => String(loc || '').split('-').pop();
+  const langOf = loc => String(loc || '').includes('-') ? String(loc).split('-')[0] : '';
+  const locOf = (lang, c) => `${lang || LANG_OF[c] || 'en'}-${c}`;
+  const locName = loc => { const l = langOf(loc), c = ctryOf(loc); return `${LANGS[l] || l || '?'} · ${GEO[c] || c}`; };
+  const LOCS = Object.keys(GEO).flatMap(c => [locOf(null, c), ...(LANG_MORE[c] || []).map(l => `${l}-${c}`)]);
+  function parseLoc(raw) {   // «cs-CZ», «cs_cz», «en KE» → {loc}; только страна («CZ», «Чехия») → {loc с основным языком, guessed}; не распознано → null
+    raw = norm(raw); if (!raw) return null;
+    const m = raw.match(/^([a-z]{2,3})[-_ ]([a-z]{2})$/i); if (m) return { loc: `${m[1].toLowerCase()}-${m[2].toUpperCase()}` };
+    const c = GEO_ALIAS[raw.toLowerCase()] || (/^[a-z]{2}$/i.test(raw) ? raw.toUpperCase() : null);
+    return c ? { loc: locOf(null, c), guessed: true } : null;
+  }
+  /* Тип ключа: основной — под него делается страница (title, H1, отслеживание); расширяющий — дополняет текст. Основных в группе может быть несколько. */
+  const KTYPE = { main: 'Основной', ext: 'Расширяющий' };
   const FREQ = {   // виды частотности: переключаются в шапке колонки «Частотность»
     ahrefs: { label: 'Ahrefs', short: 'Ahrefs', engine: 'google' },
     gkp: { label: 'Google Keyword Planner', short: 'KP', engine: 'google' },
@@ -2210,12 +2232,11 @@ const SEM = (() => {
     ws_exact: { label: 'Wordstat, !точная', short: '!Т', engine: 'yandex' },
   };
   const FREQ_ORDER = ['ahrefs', 'gkp', 'ws', 'ws_exact'];
-  const STATUS_L = { draft: 'Черновик', ready: 'Готова', monitoring: 'В мониторинге' };
-  const CRAB_L = { none: 'Не отправлена', synced: 'Синхронизирована', changes: 'Есть изменения' };
+  const STATUS_L = { draft: 'Черновик', ready: 'Готова' };
   const DEVICES = { desktop: 'Desktop', mobile: 'Mobile', both: 'Оба' };
   const DEPTHS = [10, 30, 50, 100];
   const SCHEDULES = { daily: 'Ежедневно', weekdays: 'По будням', weekly: 'Раз в неделю (пн)', biweekly: '1 и 15 числа', monthly: 'Раз в месяц (1 число)' };
-  const PROBLEMS = { nourl: 'Группы без URL', dupurl: 'Повтор URL у групп', single: 'Группы из 1 ключа', empty: 'Пустые группы', nofreq: 'Ключи без частотности' };
+  const PROBLEMS = { nourl: 'Группы без URL', dupurl: 'Повтор URL у групп', single: 'Группы из 1 ключа', empty: 'Пустые группы', nomain: 'Группы без основного ключа', nofreq: 'Ключи без частотности' };
 
   /* Шаблон импорта / экспорта. Порядок = порядок колонок в файле. Формат меняется только здесь.
      k — внутреннее имя поля, al — синонимы заголовков (регистр и двоеточия не важны). */
@@ -2224,9 +2245,9 @@ const SEM = (() => {
     { k: 'group', title: 'Группа', al: ['group', 'кластер', 'cluster', 'группа запросов'], hint: 'Название группы (одна группа = одна страница). Пусто — ключ попадёт во «Входящие».' },
     { k: 'url', title: 'URL', al: ['страница', 'релевантная страница', 'page', 'плановый url', 'адрес'], hint: 'Плановый URL страницы группы, например /bonusy/bez-vkladu/.' },
     { k: 'key', title: 'Ключ', req: true, al: ['keyword', 'запрос', 'фраза', 'ключевое слово', 'ключевая фраза', 'query', 'key'], hint: 'Ключевая фраза. Единственная обязательная колонка.' },
-    { k: 'main', title: 'Главный', al: ['main', 'главный ключ', 'маркер', 'marker'], hint: '«да» — главный ключ группы. Если не указан, главным считается ключ с наибольшей частотностью.' },
+    { k: 'type', title: 'Тип ключа', al: ['type', 'key type', 'тип', 'главный', 'главный ключ', 'main', 'маркер'], hint: '«основной» или «расширяющий» (можно «осн» / «расш»). Основные — ключи, под которые делается страница; расширяющие дополняют текст. Основных в группе может быть несколько. Если в группе тип не указан ни у одного ключа, основным станет ключ с наибольшей частотностью; пустые ячейки в остальных группах — расширяющие.' },
     { k: 'engine', title: 'ПС', al: ['поисковая система', 'search engine', 'engine', 'поисковик'], hint: 'Google или Яндекс. Пусто — значение по умолчанию из окна загрузки.' },
-    { k: 'geo', title: 'Гео', al: ['geo', 'регион', 'страна', 'country', 'region', 'location'], hint: 'Код страны ISO (CZ, PL, DE…) или её название. Пусто — значение по умолчанию.' },
+    { k: 'geo', title: 'Язык-гео', al: ['гео', 'geo', 'lang-geo', 'language-geo', 'locale', 'локаль', 'язык и гео', 'регион', 'страна', 'country', 'region', 'location'], hint: 'Язык и страна через дефис: cs-CZ, en-KE, sw-KE. Можно указать только страну (CZ или «Чехия») — подставится основной язык страны. Пусто — значение по умолчанию из окна загрузки.' },
     { k: 'f_ahrefs', title: 'Частотность: Ahrefs', freq: 'ahrefs', al: ['ahrefs', 'volume', 'search volume', 'частотность ahrefs'], hint: 'Запросов в месяц по данным Ahrefs.' },
     { k: 'f_gkp', title: 'Частотность: Google KP', freq: 'gkp', al: ['google kp', 'keyword planner', 'avg monthly searches', 'avg. monthly searches', 'gkp'], hint: 'Среднее число запросов в месяц из Google Keyword Planner.' },
     { k: 'f_ws', title: 'Частотность: Wordstat', freq: 'ws', al: ['wordstat', 'вордстат', 'базовая частотность', 'частотность wordstat'], hint: 'Базовая частотность Wordstat.' },
@@ -2260,11 +2281,11 @@ const SEM = (() => {
   const dayLabel = s => { const n = nowD(); if (s.slice(0, 10) === iso(n)) return 'Сегодня'; if (s.slice(0, 10) === iso(new Date(n.getTime() - DAY))) return 'Вчера'; return fmtDate(s.slice(0, 10)); };
   let _uid = 0; const uid = p => DEMO_UID ? p + DEMO_UID.p + (++DEMO_UID.n) : p + Date.now().toString(36) + (++_uid).toString(36);
   const norm = s => String(s ?? '').replace(/[\s  ]+/g, ' ').trim();
-  const kid = (text, e, g) => norm(text).toLowerCase() + '|' + e + '|' + g;   // идентичность ключа: текст + ПС + гео
-  const slk = (e, g) => e + ':' + g;                                         // ключ среза «ПС:гео»
+  const kid = (text, e, g) => norm(text).toLowerCase() + '|' + e + '|' + g;   // идентичность ключа: текст + ПС + язык-гео
+  const slk = (e, g) => e + ':' + g;                                         // ключ среза «ПС:язык-гео», например google:en-KE
   const sliceOf = x => slk(x.engine, x.geo);
   const sliceLabel = sk => { const [e, g] = sk.split(':'); return `${ENG[e] ? ENG[e].label : e} · ${g}`; };
-  const sliceHtml = (sk, cnt) => { const [e, g] = sk.split(':'); return `<span class="sm-slice" title="${esc((ENG[e] || {}).label + ' · ' + (GEO[g] || g))}"><span class="sm-eng ${e}">${ENG[e] ? ENG[e].short : '?'}</span>${esc(g)}${cnt != null ? `<span class="c">${fmtNum(cnt)}</span>` : ''}</span>`; };
+  const sliceHtml = (sk, cnt) => { const [e, g] = sk.split(':'); return `<span class="sm-slice" title="${esc((ENG[e] || {}).label + ' · ' + locName(g))}"><span class="sm-eng ${e}">${ENG[e] ? ENG[e].short : '?'}</span>${esc(g)}${cnt != null ? `<span class="c">${fmtNum(cnt)}</span>` : ''}</span>`; };
   const engHtml = e => `<span class="sm-eng ${e}" title="${esc(ENG[e] ? ENG[e].label : e)}">${ENG[e] ? ENG[e].short : '?'}</span>`;
   const fF = n => n == null ? '<span class="dash">—</span>' : fmtNum(n);
   const compact = n => n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' млн' : n >= 1e5 ? Math.round(n / 1000) + ' тыс.' : fmtNum(n);
@@ -2272,7 +2293,7 @@ const SEM = (() => {
   const kdHtml = v => v == null ? '<span class="dash">—</span>' : `<span class="sm-kd ${kdCls(v)}">${v}</span>`;
   const q = s => `«${s}»`;
   const splitTags = v => String(v ?? '').split(/[,;|]/).map(norm).filter(Boolean);
-  const truthy = v => /^(да|yes|y|true|1|x|\+|главный|main|✓|v)$/i.test(norm(v));
+  const parseType = v => { v = norm(v).toLowerCase(); if (!v) return null; if (/^(осн|main|primary|core|главн|да|yes|y|true|1|\+|✓|x)/.test(v)) return 'main'; if (/^(расш|доп|ext|secondary|support|нет|no|n|false|0|-)/.test(v)) return 'ext'; return undefined; };   // null — пусто, undefined — не распознано
   const userErr = m => { const e = new Error(m); e.user = true; return e; };
   function parseNum(v) {   // «1 200», «1,200», «1.2k», «12,5 тыс.», «1K–10K» (диапазон KP → нижняя граница); не число → NaN
     if (v == null || v === '') return null;
@@ -2291,7 +2312,7 @@ const SEM = (() => {
   const RU_MAP = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
   function slugify(text, geo) {   // транслит под язык гео: немецкие умлауты → ae/oe/ue, кириллица → латиница, остальное — без диакритики
     let s = norm(text).toLowerCase();
-    if (['DE', 'AT', 'CH'].includes(geo)) s = s.replace(/[äöüß]/g, c => DE_MAP[c]);
+    if (langOf(geo) === 'de') s = s.replace(/[äöüß]/g, c => DE_MAP[c]);
     s = s.replace(/[а-яё]/g, c => RU_MAP[c]).replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ø/g, 'o').replace(/æ/g, 'ae');
     s = s.normalize('NFD').replace(/[̀-ͯ]/g, '');
     return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
@@ -2302,8 +2323,8 @@ const SEM = (() => {
 
   /* ---------- 3. Модель и операции ----------
      state = { sgs:    { id: {id, name} },
-               groups: { id: {id, sgId|null, name, engine, geo, url, main|null, locked, tags[]} },
-               keys:   { id: {id, text, engine, geo, groupId|null, f:{ahrefs,gkp,ws,ws_exact}, kd, source, tags[], status:'active'|'excluded', reason, exBy, exAt} },
+               groups: { id: {id, sgId|null, name, engine, geo (язык-гео: cs-CZ), url, locked, tags[]} },
+               keys:   { id: {id, text, engine, geo, groupId|null, type:'main'|'ext', f:{ahrefs,gkp,ws,ws_exact}, kd, source, tags[], status:'active'|'excluded', reason, exBy, exAt} },
                kinds:  ['ahrefs','gkp'] }   — виды частотности, которые есть в семантике
      Инвариант: ключ и его группа — один срез (ПС + гео). Ключ без группы — во «Входящих».
      Операция: {t:'add', e:'s'|'g'|'k', items:[obj]} · {t:'del', e, ids:[]} · {t:'set', e, items:[{id, set:{поле: значение}}]} · {t:'kinds', kinds:[]}
@@ -2343,9 +2364,9 @@ const SEM = (() => {
   }
   const primaryKind = st => st.kinds[0] || 'ahrefs';
   const fv = (k, kind) => k.f && k.f[kind] != null ? k.f[kind] : null;
-  function mainOf(st, ix, g, kind) {   // главный ключ: явно указанный (если ещё в группе), иначе с наибольшей частотностью
-    const ks = ix.kByG.get(g.id) || []; if (g.main && ks.some(k => k.id === g.main)) return g.main;
-    let best = null, bv = -1; for (const k of ks) { const v = fv(k, kind) ?? fv(k, primaryKind(st)) ?? 0; if (v > bv) { bv = v; best = k.id; } } return best;
+  function mainOf(st, ix, g, kind) {   // ключ для URL группы: основной с наибольшей частотностью (если основных нет — любой)
+    const ks = ix.kByG.get(g.id) || [], mains = ks.filter(k => k.type === 'main');
+    let best = null, bv = -1; for (const k of mains.length ? mains : ks) { const v = fv(k, kind) ?? fv(k, primaryKind(st)) ?? 0; if (v > bv) { bv = v; best = k.id; } } return best;
   }
   const sumF = (ks, kind) => { let s = 0, any = false; for (const k of ks) { const v = fv(k, kind); if (v != null) { s += v; any = true; } } return any ? s : null; };
   const avgKd = ks => { let s = 0, n = 0; for (const k of ks) if (k.kd != null) { s += k.kd; n++; } return n ? Math.round(s / n) : null; };
@@ -2376,10 +2397,9 @@ const SEM = (() => {
       if ((a.sgId || null) !== (b.sgId || null)) { const it = push({ ent: 'g', type: 'move', gid: id, name: b.name, from: sName(A, a.sgId), to: sName(B, b.sgId), locked: lk, ph: 5, ops: set('sgId', b.sgId || null), deps: b.sgId && sgAdd[b.sgId] ? [sgAdd[b.sgId].id] : [] }); (grpLeave[a.sgId || ''] = grpLeave[a.sgId || ''] || []).push(it.id); }
       if ((a.url || '') !== (b.url || '')) push({ ent: 'g', type: 'url', gid: id, name: b.name, from: a.url || '', to: b.url || '', locked: lk, ph: 5, ops: set('url', b.url || '') });
       if ((a.tags || []).join('|') !== (b.tags || []).join('|')) push({ ent: 'g', type: 'tags', gid: id, name: b.name, from: a.tags || [], to: b.tags || [], locked: lk, ph: 5, ops: set('tags', clone(b.tags || [])) });
-      if ((a.main || null) !== (b.main || null)) push({ ent: 'g', type: 'main', gid: id, name: b.name, to: b.main && B.keys[b.main] ? B.keys[b.main].text : null, locked: lk, ph: 5, ops: set('main', b.main || null) });
       if (!!a.locked !== !!b.locked) push({ ent: 'g', type: 'lock', gid: id, name: b.name, to: !!b.locked, ph: 5, ops: set('locked', !!b.locked) });
     }
-    const KF = ['text', 'f', 'kd', 'source', 'tags'];
+    const KF = ['text', 'type', 'f', 'kd', 'source', 'tags'];
     const lockedIn = (st, gid) => !!(gid && st.groups[gid] && st.groups[gid].locked && A.groups[gid]);
     for (const id in B.keys) if (!A.keys[id]) { const k = B.keys[id]; push({ ent: 'k', type: k.status === 'excluded' ? 'addx' : 'add', kid: id, text: k.text, slice: sliceOf(k), toId: k.groupId || null, to: gName(B, k.groupId), reason: k.reason, locked: lockedIn(B, k.groupId), ph: 3, ops: [{ t: 'add', e: 'k', items: [clone(k)] }], deps: k.groupId && gAdd[k.groupId] ? [gAdd[k.groupId].id] : [] }); }
     for (const id in A.keys) {
@@ -2455,10 +2475,8 @@ const SEM = (() => {
     const g = gid ? st.groups[gid] : null; if (gid && !g) fail('Группа не найдена');
     const ks = ids.map(id => st.keys[id]).filter(k => k && (k.groupId || null) !== (gid || null));
     if (!ks.length) return null;
-    if (g) { const bad = ks.filter(k => sliceOf(k) !== sliceOf(g)); if (bad.length) fail(`Нельзя перенести: ${nw(bad.length, 'key')} из среза ${sliceLabel(sliceOf(bad[0]))}, а группа — ${sliceLabel(sliceOf(g))}. Группа всегда — одна ПС и одно гео.`); }
+    if (g) { const bad = ks.filter(k => sliceOf(k) !== sliceOf(g)); if (bad.length) fail(`Нельзя перенести: ${nw(bad.length, 'key')} из среза ${sliceLabel(sliceOf(bad[0]))}, а группа — ${sliceLabel(sliceOf(g))}. Группа всегда — одна ПС и один язык-гео.`); }
     const ops = [{ t: 'set', e: 'k', items: ks.map(k => ({ id: k.id, set: { groupId: gid || null } })) }];
-    const reset = [...new Set(ks.map(k => k.groupId).filter(x => x && st.groups[x] && ks.some(k => k.id === st.groups[x].main)))];
-    if (reset.length) ops.push({ t: 'set', e: 'g', items: reset.map(id => ({ id, set: { main: null } })) });
     return { label: `${ks.length === 1 ? `Ключ ${q(ks[0].text)}` : nw(ks.length, 'key')} → ${g ? q(g.name) : '«Входящие»'}`, ops };
   }
   function suggestUrl(st, sgId, text, geo, exceptGid, used) {   // префикс берётся у соседних групп супергруппы того же гео
@@ -2473,22 +2491,21 @@ const SEM = (() => {
   }
   function cmdNewGroup(st, ids, o = {}) {
     const ks = ids.map(id => st.keys[id]).filter(Boolean); if (!ks.length) return null;
-    if (new Set(ks.map(sliceOf)).size > 1) fail('Выделены ключи разных срезов. Группа всегда — одна ПС и одно гео: выделите ключи одного среза.');
+    if (new Set(ks.map(sliceOf)).size > 1) fail('Выделены ключи разных срезов. Группа всегда — одна ПС и один язык-гео: выделите ключи одного среза.');
     const kind = primaryKind(st), top = ks.slice().sort((a, b) => (fv(b, kind) ?? 0) - (fv(a, kind) ?? 0))[0];
     const srcG = [...new Set(ks.map(k => k.groupId).filter(x => x && st.groups[x]))];
     const cnt = {}; srcG.forEach(id => { const s = st.groups[id].sgId || ''; cnt[s] = (cnt[s] || 0) + 1; });
     const sgId = o.sgId !== undefined ? o.sgId : ((Object.entries(cnt).sort((a, b) => b[1] - a[1])[0] || [''])[0] || null);
     const name = norm(o.name) || top.text, id = o.id || uid('g');
-    const g = { id, sgId: sgId || null, name, engine: top.engine, geo: top.geo, url: o.url !== undefined ? normUrl(o.url) : suggestUrl(st, sgId, name, top.geo), main: top.id, locked: false, tags: [] };
-    const ops = [{ t: 'add', e: 'g', items: [g] }, { t: 'set', e: 'k', items: ks.map(k => ({ id: k.id, set: { groupId: id } })) }];
-    const reset = srcG.filter(x => ks.some(k => k.id === st.groups[x].main)); if (reset.length) ops.push({ t: 'set', e: 'g', items: reset.map(x => ({ id: x, set: { main: null } })) });
+    const g = { id, sgId: sgId || null, name, engine: top.engine, geo: top.geo, url: o.url !== undefined ? normUrl(o.url) : suggestUrl(st, sgId, name, top.geo), locked: false, tags: [] };
+    const ops = [{ t: 'add', e: 'g', items: [g] }, { t: 'set', e: 'k', items: ks.map(k => ({ id: k.id, set: k.id === top.id && !ks.some(x => x.type === 'main') ? { groupId: id, type: 'main' } : { groupId: id } })) }];   // в новой группе нет основного — основным станет самый частотный
     const label = srcG.length === 1 && ks.length < (Object.values(st.keys).filter(k => k.groupId === srcG[0] && k.status === 'active').length)
       ? `Группа ${q(st.groups[srcG[0]].name)} разбита: ${nw(ks.length, 'key')} → новая ${q(name)}` : `Создана группа ${q(name)} из ${fmtNum(ks.length)} ${pl(ks.length, W.keyG)}`;
     return { label, ops, gid: id };
   }
   function cmdMerge(st, gids, targetId) {
     const gs = gids.map(id => st.groups[id]).filter(Boolean); if (gs.length < 2) fail('Для объединения выделите минимум две группы');
-    if (new Set(gs.map(sliceOf)).size > 1) fail('Нельзя объединить группы разных срезов: группа всегда — одна ПС и одно гео');
+    if (new Set(gs.map(sliceOf)).size > 1) fail('Нельзя объединить группы разных срезов: группа всегда — одна ПС и один язык-гео');
     const T = st.groups[targetId] && gids.includes(targetId) ? st.groups[targetId] : gs[0], others = gs.filter(g => g.id !== T.id), os = new Set(others.map(g => g.id));
     const ks = Object.values(st.keys).filter(k => os.has(k.groupId)), ops = [];
     if (ks.length) ops.push({ t: 'set', e: 'k', items: ks.map(k => ({ id: k.id, set: { groupId: T.id } })) });
@@ -2512,9 +2529,9 @@ const SEM = (() => {
     const kind = primaryKind(st), used = new Set(Object.values(st.groups).map(g => g.url).filter(Boolean)), items = [];
     for (const id of gids) { const g = st.groups[id]; if (!g || (onlyEmpty && g.url)) continue; if (g.url) used.delete(g.url); const m = mainOf(st, ix, g, kind); const u = suggestUrl(st, g.sgId, m && st.keys[m] ? st.keys[m].text : g.name, g.geo, g.id, used); if (u !== g.url) items.push({ id, set: { url: u } }); }
     if (!items.length) return null;
-    return { label: `URL из главного ключа: ${nw(items.length, 'group')}`, ops: [{ t: 'set', e: 'g', items }] };
+    return { label: `URL из основного ключа: ${nw(items.length, 'group')}`, ops: [{ t: 'set', e: 'g', items }] };
   }
-  function cmdSetMain(st, kidv) { const k = st.keys[kidv], g = k && st.groups[k.groupId]; if (!g) return null; return { label: `Главный ключ группы ${q(g.name)}: ${q(k.text)}`, ops: [{ t: 'set', e: 'g', items: [{ id: g.id, set: { main: kidv } }] }] }; }
+  function cmdSetType(st, ids, type) { const ks = ids.map(id => st.keys[id]).filter(k => k && (k.type || 'ext') !== type); if (!ks.length) return null; return { label: `${ks.length === 1 ? `Ключ ${q(ks[0].text)}` : nw(ks.length, 'key')} → ${type === 'main' ? 'основные' : 'расширяющие'}`, ops: [{ t: 'set', e: 'k', items: ks.map(k => ({ id: k.id, set: { type } })) }] }; }
   function cmdLock(st, gids, on) { const gs = gids.map(id => st.groups[id]).filter(g => g && !!g.locked !== on); if (!gs.length) return null; return { label: `${on ? 'Закреплено' : 'Откреплено'}: ${nw(gs.length, 'group')}`, ops: [{ t: 'set', e: 'g', items: gs.map(g => ({ id: g.id, set: { locked: on } })) }] }; }
   function cmdTags(st, e, ids, add, rem) {
     const items = []; for (const id of ids) { const o = st[ENT[e]][id]; if (!o) continue; const cur = o.tags || []; const nt = [...new Set([...cur.filter(t => !rem.includes(t)), ...add])]; if (nt.join('|') !== cur.join('|')) items.push({ id, set: { tags: nt } }); }
@@ -2548,16 +2565,16 @@ const SEM = (() => {
   }
   function cmdAddGroup(st, o) {
     const name = norm(o.name); if (!name) fail('Введите название группы'); const id = uid('g');
-    const g = { id, sgId: o.sgId || null, name, engine: o.engine, geo: o.geo, url: o.url ? normUrl(o.url) : suggestUrl(st, o.sgId, name, o.geo), main: null, locked: false, tags: [] };
+    const g = { id, sgId: o.sgId || null, name, engine: o.engine, geo: o.geo, url: o.url ? normUrl(o.url) : suggestUrl(st, o.sgId, name, o.geo), locked: false, tags: [] };
     return { label: `Создана группа ${q(name)}`, ops: [{ t: 'add', e: 'g', items: [g] }], gid: id };
   }
   function cmdAddKeys(st, text, o) {   // строки «ключ<Tab>частотность»; дубли в срезе пропускаются
     const g = o.groupId ? st.groups[o.groupId] : null, engine = g ? g.engine : o.engine, geo = g ? g.geo : o.geo, kind = o.kind || primaryKind(st);
-    const have = new Set(Object.values(st.keys).map(k => kid(k.text, k.engine, k.geo))), items = []; let skipped = 0;
+    const have = new Set(Object.values(st.keys).map(k => kid(k.text, k.engine, k.geo))), items = []; let skipped = 0, needMain = !!g && !Object.values(st.keys).some(k => k.groupId === g.id && k.status === 'active' && k.type === 'main');
     for (const line of String(text).split(/\r?\n/)) {
       const parts = line.split(/\t|;/), t = norm(parts[0]); if (!t) continue; const id0 = kid(t, engine, geo);
       if (have.has(id0)) { skipped++; continue; } have.add(id0);
-      const fq = parseNum(parts[1]); items.push({ id: uid('k'), text: t, engine, geo, groupId: g ? g.id : null, f: fq != null && !Number.isNaN(fq) ? { [kind]: fq } : {}, kd: null, source: 'Вручную', tags: [], status: 'active', reason: null, exBy: null, exAt: null });
+      const fq = parseNum(parts[1]); items.push({ id: uid('k'), text: t, engine, geo, groupId: g ? g.id : null, type: needMain ? (needMain = false, 'main') : 'ext', f: fq != null && !Number.isNaN(fq) ? { [kind]: fq } : {}, kd: null, source: 'Вручную', tags: [], status: 'active', reason: null, exBy: null, exAt: null });
     }
     if (!items.length) return { label: '', ops: [], skipped };
     return { label: `Добавлено ${nw(items.length, 'key')} → ${g ? q(g.name) : '«Входящие»'}`, ops: [{ t: 'add', e: 'k', items }], skipped };
@@ -2646,13 +2663,35 @@ const SEM = (() => {
     excluded: [['игровые автоматы бесплатно', 'Стоп-слово «бесплатно»'], ['казино скачать', 'Стоп-слово «скачать»'], ['казино сочи', 'Нерелевантно: офлайн-казино']],
     inbox: ['казино с выводом на юмани', 'бонус за первый депозит казино'],
   };
+  const P_KE_EN = {   // Кения, английский (en-KE)
+    mods: ['^best', '^new', '^top', '2026', 'kenya', 'online', 'real money', 'with m-pesa', 'no deposit', 'sign up bonus', 'legit', 'review', 'list', 'app'],
+    sgs: [
+      { name: 'Casino', pfx: '/', tag: 'лендинг', heads: ['online casino kenya', 'casino sites kenya', 'real money casino kenya', 'mobile casino kenya'] },
+      { name: 'Betting', pfx: '/betting/', tag: 'категория', heads: ['betting sites kenya', 'sports betting kenya', 'aviator game kenya', 'jackpot predictions kenya'] },
+      { name: 'Bonuses', pfx: '/bonuses/', tag: 'категория', heads: ['free bets kenya', 'casino bonus kenya', 'no deposit bonus kenya'] },
+      { name: 'Payments', pfx: '/payments/', tag: 'категория', heads: ['m-pesa casino', 'airtel money casino', 'fast withdrawal casino kenya'] },
+    ],
+    excluded: [['casino jobs nairobi', 'Нерелевантно: вакансии'], ['casino nairobi cbd', 'Нерелевантно: офлайн-казино']],
+    inbox: ['aviator m-pesa minimum deposit', 'casino with 10 bob deposit'],
+  };
+  const P_KE_SW = {   // Кения, суахили (sw-KE): та же страна, другой язык — отдельный срез
+    mods: ['^bora', '^mpya', 'kenya', 'mtandaoni', 'kwa simu', 'kwa m-pesa', 'bila amana', 'pesa halisi', '2026'],
+    sgs: [
+      { name: 'Casino', pfx: '/sw/', tag: 'лендинг', heads: ['kasino mtandaoni', 'kamari mtandaoni', 'kasino za kenya'] },
+      { name: 'Betting', pfx: '/sw/kubeti/', tag: 'категория', heads: ['kubeti mtandaoni', 'tovuti za kubeti', 'utabiri wa jackpot'] },
+      { name: 'Bonuses', pfx: '/sw/bonasi/', tag: 'категория', heads: ['bonasi ya kasino', 'bonasi ya usajili'] },
+    ],
+    excluded: [['michezo ya kasino bure', 'Нерелевантно: бесплатные игры']],
+    inbox: ['jinsi ya kushinda aviator'],
+  };
   const DEMOS = [
-    { id: 101, key: 'czsk', name: 'Online casino CZ/SK', idea: 'Аффилиат-сайт с обзорами онлайн-казино для игроков из Чехии и Словакии: рейтинги, бонусы, способы оплаты, легальность. Упор на коммерческие запросы — бонусы без депозита и новые казино.', team: 'Команда Кости', owner: 'Мария', status: 'monitoring', created: '2026-09-02T10:14:00', file: 'online-casino-cz-sk.xlsx', engine: 'google', kinds: ['ahrefs', 'gkp'], seed: 4101, vol: [150, 24000], noUrl: .07, dupUrl: 1, packs: [{ pack: P_CZ, geo: 'CZ', kmin: 11, kmax: 24 }, { pack: P_SK, geo: 'SK', kmin: 6, kmax: 14, w: .45 }], projects: [{ id: 487, mode: 'shared' }, { id: 475, mode: 'shared' }], crab: { 'google:CZ': { monitoringId: 4411, name: 'prehledcasin.cz · Google CZ', device: 'desktop', depth: 30, schedule: 'daily', version: 14, at: '2026-09-19T09:20:00' } } },
-    { id: 102, key: 'pl', name: 'Kasyna online PL', idea: 'Полное ядро польского рынка для сетки сайтов: казино, бонусы, платежи, слоты, live-казино, обзоры брендов. Собрано в Ahrefs и Keyword Planner, кластеризовано по выдаче вне модуля.', team: 'Команда Игоря', owner: 'Игорь', status: 'ready', created: '2026-09-10T15:40:00', file: 'kasyna-pl-full.xlsx', engine: 'google', kinds: ['ahrefs', 'gkp'], seed: 4102, vol: [90, 30000], noUrl: .04, dupUrl: 2, packs: [{ pack: P_PL, geo: 'PL', kmin: 8, kmax: 13, qmin: 10, qmax: 14 }], projects: [], crab: {} },
-    { id: 103, key: 'ro', name: 'Cazinouri online RO', idea: 'Сайт-обзор легальных казино Румынии (лицензия ONJN): бонусы, păcănele, платежи.', team: 'Команда Марии', owner: 'Мария', status: 'monitoring', created: '2026-09-15T12:05:00', file: 'cazinouri-ro.xlsx', engine: 'google', kinds: ['ahrefs'], seed: 4103, vol: [100, 16000], noUrl: .05, packs: [{ pack: P_RO, geo: 'RO', kmin: 5, kmax: 11 }], projects: [{ id: 486, mode: 'copy' }], crab: { 'google:RO': { monitoringId: 5102, name: 'noicazinourionline-romania.ro · Google RO', device: 'both', depth: 50, schedule: 'weekdays', version: 3, at: '2026-09-17T18:00:00' } } },
-    { id: 104, key: 'se', name: 'Casino utan licens SE', idea: 'Казино без шведской лицензии: Trustly, Swish, быстрые выплаты. Группы ещё дорабатываются.', team: 'Команда Марии', owner: 'Мария', status: 'draft', created: '2026-09-19T17:30:00', file: 'casino-utan-licens.csv', engine: 'google', kinds: ['ahrefs', 'gkp'], seed: 4104, vol: [80, 9000], noUrl: .2, packs: [{ pack: P_SE, geo: 'SE', kmin: 4, kmax: 10 }], projects: [{ id: 476, mode: 'shared' }], crab: {} },
-    { id: 105, key: 'ru', name: 'Онлайн-казино — рунет', idea: 'Рунет: онлайн-казино на рубли, бонусы и платежи. Пример семантики под Яндекс — частотность Wordstat, базовая и !точная.', team: 'Команда Кости', owner: 'Сергей', status: 'draft', created: '2026-09-21T11:20:00', file: 'kazino-runet.xlsx', engine: 'yandex', kinds: ['ws', 'ws_exact'], seed: 4105, vol: [400, 90000], noUrl: .1, packs: [{ pack: P_RU, geo: 'RU', kmin: 5, kmax: 12 }], projects: [], crab: {} },
-    { id: 106, key: 'fi', name: 'Nettikasinot FI', idea: 'Новые финские казино без регистрации (pikakasinot). Файл с ядром ещё не загружен.', team: 'Команда Игоря', owner: 'Игорь', status: 'draft', created: '2026-09-22T18:05:00', engine: 'google', kinds: ['ahrefs'], empty: true, projects: [], crab: {} },
+    { id: 101, key: 'czsk', name: 'Online casino CZ/SK', idea: 'Аффилиат-сайт с обзорами онлайн-казино для игроков из Чехии и Словакии: рейтинги, бонусы, способы оплаты, легальность. Упор на коммерческие запросы — бонусы без депозита и новые казино.', team: 'Команда Кости', owner: 'Мария', status: 'ready', created: '2026-09-02T10:14:00', file: 'online-casino-cz-sk.xlsx', engine: 'google', kinds: ['ahrefs', 'gkp'], seed: 4101, vol: [150, 24000], noUrl: .07, dupUrl: 1, packs: [{ pack: P_CZ, geo: 'cs-CZ', kmin: 11, kmax: 24 }, { pack: P_SK, geo: 'sk-SK', kmin: 6, kmax: 14, w: .45 }], projects: [{ id: 487, mode: 'shared' }, { id: 475, mode: 'shared' }], crab: [{ projectId: 487, slice: 'google:cs-CZ', monitoringId: 4411, monitoring: 'prehledcasin.cz · Google cs-CZ', version: 14, at: '2026-09-19T09:20:00', by: 'Мария', keys: 612 }] },
+    { id: 102, key: 'pl', name: 'Kasyna online PL', idea: 'Полное ядро польского рынка для сетки сайтов: казино, бонусы, платежи, слоты, live-казино, обзоры брендов. Собрано в Ahrefs и Keyword Planner, кластеризовано по выдаче вне модуля.', team: 'Команда Игоря', owner: 'Игорь', status: 'ready', created: '2026-09-10T15:40:00', file: 'kasyna-pl-full.xlsx', engine: 'google', kinds: ['ahrefs', 'gkp'], seed: 4102, vol: [90, 30000], noUrl: .04, dupUrl: 2, packs: [{ pack: P_PL, geo: 'pl-PL', kmin: 8, kmax: 13, qmin: 10, qmax: 14 }], projects: [], crab: [] },
+    { id: 103, key: 'ro', name: 'Cazinouri online RO', idea: 'Сайт-обзор легальных казино Румынии (лицензия ONJN): бонусы, păcănele, платежи.', team: 'Команда Марии', owner: 'Мария', status: 'ready', created: '2026-09-15T12:05:00', file: 'cazinouri-ro.xlsx', engine: 'google', kinds: ['ahrefs'], seed: 4103, vol: [100, 16000], noUrl: .05, packs: [{ pack: P_RO, geo: 'ro-RO', kmin: 5, kmax: 11 }], projects: [{ id: 486, mode: 'copy' }], crab: [{ projectId: 486, slice: 'google:ro-RO', monitoringId: 5102, monitoring: 'noicazinourionline-romania.ro · Google ro-RO', version: 3, at: '2026-09-17T18:00:00', by: 'Мария', keys: 298 }] },
+    { id: 104, key: 'se', name: 'Casino utan licens SE', idea: 'Казино без шведской лицензии: Trustly, Swish, быстрые выплаты. Группы ещё дорабатываются.', team: 'Команда Марии', owner: 'Мария', status: 'draft', created: '2026-09-19T17:30:00', file: 'casino-utan-licens.csv', engine: 'google', kinds: ['ahrefs', 'gkp'], seed: 4104, vol: [80, 9000], noUrl: .2, packs: [{ pack: P_SE, geo: 'sv-SE', kmin: 4, kmax: 10 }], projects: [{ id: 476, mode: 'shared' }], crab: [] },
+    { id: 105, key: 'ru', name: 'Онлайн-казино — рунет', idea: 'Рунет: онлайн-казино на рубли, бонусы и платежи. Пример семантики под Яндекс — частотность Wordstat, базовая и !точная.', team: 'Команда Кости', owner: 'Сергей', status: 'draft', created: '2026-09-21T11:20:00', file: 'kazino-runet.xlsx', engine: 'yandex', kinds: ['ws', 'ws_exact'], seed: 4105, vol: [400, 90000], noUrl: .1, packs: [{ pack: P_RU, geo: 'ru-RU', kmin: 5, kmax: 12 }], projects: [], crab: [] },
+    { id: 106, key: 'fi', name: 'Nettikasinot FI', idea: 'Новые финские казино без регистрации (pikakasinot). Файл с ядром ещё не загружен.', team: 'Команда Игоря', owner: 'Игорь', status: 'draft', created: '2026-09-22T18:05:00', engine: 'google', kinds: ['ahrefs'], empty: true, projects: [], crab: [] },
+    { id: 107, key: 'ke', name: 'Casino & betting KE', idea: 'Кения: казино и ставки на двух языках — английском и суахили. Одна страна, два языка — два среза: en-KE и sw-KE, у каждого свои группы и URL.', team: 'Команда Марии', owner: 'Мария', status: 'draft', created: '2026-09-22T12:30:00', file: 'casino-betting-ke.xlsx', engine: 'google', kinds: ['ahrefs'], seed: 4107, vol: [60, 12000], noUrl: .08, packs: [{ pack: P_KE_EN, geo: 'en-KE', kmin: 5, kmax: 9 }, { pack: P_KE_SW, geo: 'sw-KE', kmin: 3, kmax: 6, w: .35 }], projects: [], crab: [] },
   ];
   function genSem(spec) {
     const rnd = rngOf(spec.seed), ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), E = spec.engine;
@@ -2664,7 +2703,7 @@ const SEM = (() => {
     function addKey(text, geo, gid, b, kd, extra) {
       const i0 = kid(text, E, geo); if (seen.has(i0)) return null; seen.add(i0);
       const id = 'k' + (++kn);
-      st.keys[id] = Object.assign({ id, text: norm(text), engine: E, geo, groupId: gid, f: freqs(b), kd: kd == null ? null : Math.max(0, Math.min(96, Math.round(kd))), source: src(), tags: rnd() < .025 ? ['проверить'] : [], status: 'active', reason: null, exBy: null, exAt: null }, extra || {});
+      st.keys[id] = Object.assign({ id, text: norm(text), engine: E, geo, groupId: gid, type: 'ext', f: freqs(b), kd: kd == null ? null : Math.max(0, Math.min(96, Math.round(kd))), source: src(), tags: rnd() < .025 ? ['проверить'] : [], status: 'active', reason: null, exBy: null, exAt: null }, extra || {});
       return st.keys[id];
     }
     const plan = [];   // сначала собираем все группы, резервируем их «головы», чтобы вариации не съели чужую группу
@@ -2682,15 +2721,15 @@ const SEM = (() => {
     for (const x of plan) {
       if (seen.has(kid(x.head, E, x.geo))) continue;
       const gid = 'g' + (++gn), base = Math.max(20, Math.round((spec.vol[0] + (spec.vol[1] - spec.vol[0]) * Math.pow(rnd(), 2.4)) * x.w)), kd0 = ri(16, 74);
-      st.groups[gid] = { id: gid, sgId: sgFor(x.sg), name: x.head, engine: E, geo: x.geo, url: rnd() < spec.noUrl ? '' : x.pfx + slugify(x.head, x.geo) + '/', main: null, locked: false, tags: x.tag ? [x.tag] : [] };
+      st.groups[gid] = { id: gid, sgId: sgFor(x.sg), name: x.head, engine: E, geo: x.geo, url: rnd() < spec.noUrl ? '' : x.pfx + slugify(x.head, x.geo) + '/', locked: false, tags: x.tag ? [x.tag] : [] };
       const kt = x.keyTags ? { tags: x.keyTags.slice() } : null;
-      addKey(x.head, x.geo, gid, base, kd0, kt);
+      addKey(x.head, x.geo, gid, base, kd0, Object.assign({ type: 'main' }, kt));
       const pool = x.mods.slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
       const n = ri(Math.max(1, x.nmin), Math.max(2, x.nmax)), words = new Set(x.head.split(' ')); let c = 0;
       for (const m0 of pool) {
         if (c >= n) break; const pre = m0[0] === '^', m = pre ? m0.slice(1) : m0; if (m.split(' ').some(w => words.has(w))) continue;
         const text = pre ? `${m} ${x.head}` : `${x.head} ${m}`; if (heads.has(kid(text, E, x.geo))) continue;
-        if (addKey(text, x.geo, gid, base * (0.012 + rnd() * 0.32) * Math.pow(0.86, c), kd0 - ri(0, 24), kt)) c++;
+        if (addKey(text, x.geo, gid, base * (0.012 + rnd() * 0.32) * Math.pow(0.86, c), kd0 - ri(0, 24), Object.assign({ type: c === 0 && base > 2500 ? 'main' : 'ext' }, kt))) c++;
       }
       made.push({ gid, base });
     }
@@ -2710,19 +2749,19 @@ const SEM = (() => {
   const kBy = (st, text) => Object.values(st.keys).find(k => k.text === text);
   const HIST = {   // демо-история правок: [когда, кто, (state, index) → команда]
     czsk: [
-      ['2026-09-02T11:02:00', 'Мария', (st, ix) => cmdGenUrls(st, ix, Object.values(st.groups).filter(g => !g.url && g.geo === 'CZ').slice(0, 4).map(g => g.id), true)],
+      ['2026-09-02T11:02:00', 'Мария', (st, ix) => cmdGenUrls(st, ix, Object.values(st.groups).filter(g => !g.url && g.geo === 'cs-CZ').slice(0, 4).map(g => g.id), true)],
       ['2026-09-03T09:30:00', 'Мария', st => { const a = gBy(st, 'free spiny'), b = gBy(st, 'free spiny za registraci'); return a && b ? cmdMerge(st, [a.id, b.id], a.id) : null; }],
       ['2026-09-03T16:12:00', 'Мария', st => cmdExclude(st, Object.values(st.keys).filter(k => k.status === 'active' && / hrát$/.test(k.text)).slice(0, 4).map(k => k.id), 'Удалено вручную')],
       ['2026-09-04T10:45:00', 'Сергей', st => { const g = gBy(st, 'casino online'); return g ? cmdRename(st, 'g', g.id, 'casino online cz') : null; }],
       ['2026-09-05T14:20:00', 'Мария', st => { const s = gBy(st, 'online casino'), t = gBy(st, 'online casino na mobil'); return s && t ? cmdMoveKeys(st, ksOf(st, s).filter(k => /mobil|top|seznam/.test(k.text)).map(k => k.id), t.id) : null; }],
       ['2026-09-08T11:10:00', 'Мария', st => { const ks = ksOf(st, gBy(st, 'live casino')).filter(k => k.text !== 'live casino').slice(0, 3); return ks.length >= 2 ? cmdNewGroup(st, ks.map(k => k.id), { name: 'live casino cz' }) : null; }],
-      ['2026-09-09T15:00:00', 'Сергей', st => { const ks = ksOf(st, gBy(st, 'casino bonus bez vkladu')).sort((a, b) => (fv(b, 'ahrefs') || 0) - (fv(a, 'ahrefs') || 0)); return ks[1] ? cmdSetMain(st, ks[1].id) : null; }],
-      ['2026-09-10T10:00:00', 'Мария', st => { const s = sBy(st, 'Bonusy'); return s ? cmdTags(st, 'g', Object.values(st.groups).filter(g => g.sgId === s.id && g.geo === 'CZ').slice(0, 5).map(g => g.id), ['приоритет'], []) : null; }],
+      ['2026-09-09T15:00:00', 'Сергей', st => { const ks = ksOf(st, gBy(st, 'casino bonus bez vkladu')).sort((a, b) => (fv(b, 'ahrefs') || 0) - (fv(a, 'ahrefs') || 0)); return ks.length > 3 ? cmdSetType(st, ks.slice(1, 3).map(k => k.id), 'main') : null; }],
+      ['2026-09-10T10:00:00', 'Мария', st => { const s = sBy(st, 'Bonusy'); return s ? cmdTags(st, 'g', Object.values(st.groups).filter(g => g.sgId === s.id && g.geo === 'cs-CZ').slice(0, 5).map(g => g.id), ['приоритет'], []) : null; }],
       ['2026-09-12T13:30:00', 'Мария', st => { const g = gBy(st, 'casino bez ověření'), s = sBy(st, 'Online casino'); return g && s ? cmdMoveGroups(st, [g.id], s.id) : null; }],
-      ['2026-09-15T17:05:00', 'Сергей', st => { const s = sBy(st, 'Online casino'); return s ? cmdLock(st, Object.values(st.groups).filter(g => g.sgId === s.id && g.geo === 'CZ').slice(0, 3).map(g => g.id), true) : null; }],
+      ['2026-09-15T17:05:00', 'Сергей', st => { const s = sBy(st, 'Online casino'); return s ? cmdLock(st, Object.values(st.groups).filter(g => g.sgId === s.id && g.geo === 'cs-CZ').slice(0, 3).map(g => g.id), true) : null; }],
       ['2026-09-16T12:40:00', 'Мария', st => combine('3 ключа из «Входящих» разложены по группам', [['live ruleta s českým krupiérem', 'online ruleta'], ['casino apple pay vklad 100 kč', 'online casino apple pay'], ['casino bonus pro nováčky', 'casino bonus']].map(([k, g]) => { const kk = kBy(st, k), gg = gBy(st, g); return kk && gg ? cmdMoveKeys(st, [kk.id], gg.id) : null; }))],
       ['2026-09-18T10:20:00', 'Мария', st => { const s = sBy(st, 'Rádce'); return s ? cmdRename(st, 's', s.id, 'Rádce a návody') : null; }],
-      ['2026-09-19T09:15:00', 'Мария', (st, ix) => cmdGenUrls(st, ix, Object.values(st.groups).filter(g => !g.url && g.geo === 'CZ').map(g => g.id), true)],
+      ['2026-09-19T09:15:00', 'Мария', (st, ix) => cmdGenUrls(st, ix, Object.values(st.groups).filter(g => !g.url && g.geo === 'cs-CZ').map(g => g.id), true)],
       ['2026-09-22T16:40:00', 'Мария', st => cmdExclude(st, Object.values(st.keys).filter(k => k.status === 'active' && /diskuze/.test(k.text)).slice(0, 3).map(k => k.id), 'Удалено вручную')],
       ['2026-09-23T09:40:00', 'Сергей', st => { const s = gBy(st, 'online casino'), t = gBy(st, 'online casino s licencí'); return s && t ? cmdMoveKeys(st, ksOf(st, s).filter(k => /licenc|legáln|české|recenze/.test(k.text)).map(k => k.id), t.id) : null; }],
       ['2026-09-23T10:05:00', 'Сергей', st => { const k = kBy(st, 'automaty s vysokým rtp'), s = sBy(st, 'Hry'); return k && s && !k.groupId ? cmdNewGroup(st, [k.id], { sgId: s.id }) : null; }],
@@ -2749,23 +2788,24 @@ const SEM = (() => {
         if (!cmd || !cmd.ops.length) continue;
         applyOps(st, cmd.ops); versions.push({ n: versions.length + 1, at, by: { type: 'user', name: who }, label: cmd.label, ops: cmd.ops, stats: statsOf(cmd.ops) });
       }
-      const meta = { id: spec.id, name: spec.name, idea: spec.idea, team: spec.team, owner: spec.owner, status: spec.status, created: spec.created, updated: versions[versions.length - 1].at, archived: false, projects: clone(spec.projects || []), crab: clone(spec.crab || {}), file: spec.file || null };
+      const meta = { id: spec.id, name: spec.name, idea: spec.idea, team: spec.team, owner: spec.owner, status: spec.status, created: spec.created, updated: versions[versions.length - 1].at, archived: false, projects: clone(spec.projects || []), crab: clone(spec.crab || []), file: spec.file || null };
       return { meta, base, versions, state: st };
     } finally { DEMO_NOW = null; DEMO_UID = null; }
   }
 
   /* ---------- 7. SemAPI — мок серверного API (localStorage). В CRM тела методов заменяются запросами к бэкенду, сигнатуры сохраняются ---------- */
-  const LS = 'zavod.sem.v1';
+  const LS = 'zavod.sem.v2';   // v2: язык-гео и тип ключа — данные v1 не подхватываем
   const db = (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } })();
   db.metas = db.metas || {}; db.user = db.user || {}; db.maps = db.maps || {}; db.nextId = db.nextId || 201;
-  const DEMO_SIG = 'demo-2';   // меняется вместе с генератором демо-данных: правки демо-семантик от старого генератора не применяем к новым ключам
+  const DEMO_SIG = 'demo-3';   // меняется вместе с генератором демо-данных: правки демо-семантик от старого генератора не применяем к новым ключам
   if (db.sig !== DEMO_SIG) { for (const d of DEMOS) { delete db.user[d.id]; delete db.metas[d.id]; } db.sig = DEMO_SIG; }
   db.stop = db.stop || { 'Команда Кости': ['zdarma', 'kostenlos', 'бесплатно', 'gratis', 'demo', 'скачать', 'apk', 'torrent'], 'Команда Игоря': ['darmowe gry', 'za darmo', 'demo', 'apk', 'pobierz'], 'Команда Марии': ['gratis', 'gratuit', 'demo', 'apk', 'nedladdning'], 'Все команды': [] };
-  const CRAB_MON = [
-    { id: 4411, name: 'prehledcasin.cz · Google CZ', slice: 'google:CZ' }, { id: 4412, name: 'onlinecasinavcesku.cz · Google CZ', slice: 'google:CZ' },
-    { id: 3920, name: 'internetove-kasina.sk · Google SK', slice: 'google:SK' }, { id: 3921, name: 'onlinekasina-na-slovensku.sk · Google SK', slice: 'google:SK' },
-    { id: 5102, name: 'noicazinourionline-romania.ro · Google RO', slice: 'google:RO' }, { id: 2210, name: 'Kasyna PL — сетка · Google PL', slice: 'google:PL' },
-    { id: 6120, name: 'Nya casinon · Google SE', slice: 'google:SE' },
+  const CRAB_MON = [   // мониторинги crab, заведённые у проектов: семантика добавляется в мониторинг своего проекта
+    { id: 4411, project: 487, slice: 'google:cs-CZ', name: 'prehledcasin.cz · Google cs-CZ' },
+    { id: 4412, project: 475, slice: 'google:cs-CZ', name: 'onlinecasinavcesku.cz · Google cs-CZ' },
+    { id: 3921, project: 475, slice: 'google:sk-SK', name: 'onlinecasinavcesku.cz · Google sk-SK' },
+    { id: 5102, project: 486, slice: 'google:ro-RO', name: 'noicazinourionline-romania.ro · Google ro-RO' },
+    { id: 6120, project: 476, slice: 'google:sv-SE', name: 'Nya online casinon · Google sv-SE' },
   ];
   let warned = false;
   function persist() { try { localStorage.setItem(LS, JSON.stringify(db)); } catch (e) { if (!warned) { warned = true; smToast('Хранилище браузера переполнено — изменения сохранятся только до перезагрузки страницы'); } } }
@@ -2793,22 +2833,14 @@ const SEM = (() => {
     const st = clone(s.base); for (const v of s.versions) { if (v.n > n) break; applyOps(st, v.ops); }
     return s.at[n] = st;
   }
-  function crabState(id) {   // состояние синхронизации с crab по срезам: none / synced / changes
-    const s = srv(id), cur = s.versions[s.versions.length - 1].n, slices = {}, crab = s.meta.crab || {};
-    const present = new Set([...Object.values(s.state.groups).map(sliceOf), ...Object.keys(crab)]);
-    for (const sk of present) {
-      const rec = crab[sk]; if (!rec) { slices[sk] = 'none'; continue; }
-      if (rec.version >= cur) { slices[sk] = 'synced'; continue; }
-      slices[sk] = diffStates(filterSlice(stateAtSync(id, rec.version), sk), filterSlice(s.state, sk)).length ? 'changes' : 'synced';
-    }
-    const vals = Object.values(slices), sent = Object.keys(crab).length;
-    return { overall: !sent ? 'none' : vals.some(v => v !== 'synced') ? 'changes' : 'synced', slices };
-  }
+  /* Отметки «добавлено в crab»: [{projectId, slice, monitoringId, monitoring, version, at, by, keys}]. Добавление — разовое, из проекта; правки после него в crab сами не уходят */
+  const crabRecs = (meta, pid) => (meta.crab || []).filter(r => pid == null || r.projectId === pid);
+  const crabTip = recs => recs.map(r => { const p = projectById(r.projectId); return `${p ? p.name : '#' + r.projectId} · ${sliceLabel(r.slice)} · v${r.version} · ${fmtDate(r.at.slice(0, 10))}${r.by ? ' · ' + r.by : ''}`; }).join('\n') + '\n\nПравки после добавления в crab сами не уходят';
   const sumCache = {};
   function summary(id) {
     const s = srv(id); if (!s) return null; const last = s.versions[s.versions.length - 1], key = last.n + '|' + JSON.stringify(s.meta);
     if (sumCache[id] && sumCache[id].key === key) return sumCache[id].v;
-    const cs = crabState(id), v = Object.assign(clone(s.meta), summarize(s.state), { version: last.n, updated: last.at, crab: cs.overall, crabSlices: cs.slices, hay: (s.meta.name + ' ' + (s.meta.idea || '')).toLowerCase() });
+    const v = Object.assign(clone(s.meta), summarize(s.state), { version: last.n, updated: last.at, hay: (s.meta.name + ' ' + (s.meta.idea || '')).toLowerCase() });
     sumCache[id] = { key, v }; return v;
   }
   const allIds = () => [...DEMOS.map(d => d.id), ...Object.keys(db.metas).map(Number).filter(id => !isDemo(id) && db.user[id] && db.user[id].base)];
@@ -2822,7 +2854,7 @@ const SEM = (() => {
     /** Создать семантику из готового состояния (импорт файла, пустая, копия). POST /api/semantics */
     create({ name, idea, team, projectId, state, file, label, projects }) {
       const id = db.nextId++, at = dts(nowD()), st = clone(state || emptyState());
-      const meta = { id, name: norm(name) || 'Без названия', idea: idea || '', team, owner: USER, status: 'draft', created: at, updated: at, archived: false, projects: projects || (projectId ? [{ id: projectId, mode: 'shared' }] : []), crab: {}, file: file || null };
+      const meta = { id, name: norm(name) || 'Без названия', idea: idea || '', team, owner: USER, status: 'draft', created: at, updated: at, archived: false, projects: projects || (projectId ? [{ id: projectId, mode: 'shared' }] : []), crab: [], file: file || null };
       const v1 = { n: 1, at, by: { type: file ? 'import' : 'user', name: USER }, label: label || (file ? `Загрузка файла ${q(file)}` : 'Создана пустая семантика'), ops: [], stats: Object.assign(statsOf([]), { kAdd: Object.keys(st.keys).length, gAdd: Object.keys(st.groups).length, sAdd: Object.keys(st.sgs).length }) };
       SRV[id] = { id, meta, base: st, versions: [v1], state: clone(st), demoN: 0, at: {} }; save(SRV[id]);
       return later(clone(meta));
@@ -2849,14 +2881,18 @@ const SEM = (() => {
       return SemAPI.updateMeta(id, { projects: s.meta.projects.filter(p => p.id !== projectId).concat([{ id: projectId, mode: 'shared' }]) });
     },
     detach: (id, projectId) => SemAPI.updateMeta(id, { projects: srv(id).meta.projects.filter(p => p.id !== projectId) }),
-    /** Сводка синхронизации с crab по срезам. GET /api/semantics/:id/crab */
-    crab: id => later(crabState(id)),
-    crabMonitorings: () => later(CRAB_MON.slice()),
-    /** Отправить срезы в crab: rows [{slice, monitoringId|null, name, device, depth, schedule}]. POST /api/semantics/:id/crab */
-    sendToCrab(id, rows) {
-      const s = srv(id), n = s.versions[s.versions.length - 1].n, at = dts(nowD()), crab = clone(s.meta.crab || {});
-      for (const r of rows) crab[r.slice] = { monitoringId: r.monitoringId || 5200 + Math.floor(Math.random() * 700), name: r.name, device: r.device, depth: r.depth, schedule: r.schedule, version: n, at };
-      return SemAPI.updateMeta(id, { crab, status: 'monitoring' });
+    /** Мониторинги crab проекта — куда можно добавить ключи. GET /api/projects/:pid/crab/monitorings */
+    crabMonitorings: pid => later(CRAB_MON.filter(m => m.project === pid)),
+    /** Добавить семантику в crab из проекта — разово, в мониторинг этого проекта. rows [{slice, monitoringId|null (новый), name, device, depth, schedule, keys}].
+        В семантике остаётся отметка «добавлено в crab: проект, срез, версия, дата»; статус семантики не меняется. POST /api/projects/:pid/semantics/:id/crab */
+    addToCrab(id, projectId, rows) {
+      const s = srv(id), n = s.versions[s.versions.length - 1].n, at = dts(nowD()), crab = crabRecs(s.meta).filter(r => !(r.projectId === projectId && rows.some(x => x.slice === r.slice)));
+      for (const r of rows) {
+        const monitoringId = r.monitoringId || 5200 + Math.floor(Math.random() * 700);
+        if (!r.monitoringId) CRAB_MON.push({ id: monitoringId, project: projectId, slice: r.slice, name: r.name });
+        crab.push({ projectId, slice: r.slice, monitoringId, monitoring: r.name, version: n, at, by: USER, keys: r.keys });
+      }
+      return SemAPI.updateMeta(id, { crab });
     },
     /** Стоп-лист команды. GET/PUT /api/teams/:team/stoplist */
     getStop: team => later((db.stop[team] || []).slice()),
@@ -2960,25 +2996,29 @@ const SEM = (() => {
     inbox: ['warn', 'Ключи без группы → «Входящие»', 'Разложите их по группам в редакторе, вкладка «Входящие».'],
     dup: ['info', 'Повторы ключа в одной группе', 'Оставлен один ключ, данные взяты из первой строки.'],
     twog: ['warn', 'Ключ указан в двух группах', 'Ключ оставлен в группе, которая встретилась первой.'],
-    mixed: ['warn', 'В группе ключи разных ПС или гео', 'Группа всегда — одна ПС и одно гео.'],
+    mixed: ['warn', 'В группе ключи разных ПС или язык-гео', 'Группа всегда — одна ПС и один язык-гео.'],
     dupurl: ['warn', 'Один URL у нескольких групп', 'Группы сохранены как есть, в редакторе такие URL подсвечены красным.'],
     urlconf: ['info', 'В группе указано несколько разных URL', 'Взят первый URL группы.'],
-    multimain: ['info', 'Несколько главных ключей в группе', 'Главным оставлен первый.'],
+    notype: ['info', 'В файле нет колонки «Тип ключа»', 'В каждой группе основным назначен ключ с наибольшей частотностью, остальные — расширяющие. При повторной загрузке тип уже известных ключей не меняется.'],
+    autotype: ['info', 'В группе не указан тип ни у одного ключа', 'Основным назначен ключ с наибольшей частотностью, остальные — расширяющие.'],
+    badtype: ['warn', 'Неизвестный тип ключа', 'Ключ загружен как расширяющий. Допустимо: «основной» / «расширяющий».'],
     badeng: ['warn', 'Неизвестная ПС', 'Подставлена ПС по умолчанию.'],
-    badgeo: ['warn', 'Неизвестное гео', 'Подставлено гео по умолчанию.'],
+    badgeo: ['warn', 'Не распознан язык-гео', 'Подставлено значение по умолчанию. Формат: cs-CZ, en-KE.'],
+    nolang: ['info', 'Указана только страна, без языка', 'Подставлен основной язык страны. Если сайт на другом языке — поправьте колонку «Язык-гео» в файле.'],
     badnum: ['warn', 'Нечисловые значения частотности или KD', 'Значения очищены.'],
     stop: ['info', 'Ключи со словами из стоп-листа команды', ''],
   };
   const LV = { err: 0, warn: 1, info: 2 };
   /* Сборка семантики из таблицы файла. tbl = {header, body, start}, map[i] = поле шаблона колонки i.
-     o = {engine, geo — по умолчанию; mixed: 'split'|'inbox'; stop: [слова]; stopExclude; at} */
+     o = {engine, geo (язык-гео) — по умолчанию; mixed: 'split'|'inbox'; stop: [слова]; stopExclude; at} */
   function buildImport(tbl, map, o) {
     const col = {}; map.forEach((k, i) => { if (k && col[k] == null) col[k] = i; });
     const has = k => col[k] != null, cell = (r, k) => has(k) ? r[col[k]] ?? '' : '';
     const iss = {}, add = (code, ex) => { const d = ISS[code], it = iss[code] || (iss[code] = { code, level: d[0], title: d[1], desc: d[2], n: 0, ex: [] }); it.n++; if (ex != null && it.ex.length < 40) it.ex.push(ex); };
     const rn0 = rn => `<span class="r">стр. ${rn}</span>`;
     const eng = (raw, rn) => { raw = norm(raw); if (!raw) return o.engine; const v = ENG_ALIAS[raw.toLowerCase()]; if (!v) { add('badeng', rn0(rn) + esc(raw)); return o.engine; } return v; };
-    const geo = (raw, rn) => { raw = norm(raw); if (!raw) return o.geo; const v = GEO_ALIAS[raw.toLowerCase()] || (/^[a-z]{2}$/i.test(raw) ? raw.toUpperCase() : null); if (!v) { add('badgeo', rn0(rn) + esc(raw)); return o.geo; } return v; };
+    const geo = (raw, rn) => { raw = norm(raw); if (!raw) return o.geo; const v = parseLoc(raw); if (!v) { add('badgeo', rn0(rn) + esc(raw)); return o.geo; } if (v.guessed) add('nolang', `${rn0(rn)}${esc(raw)} → ${v.loc}`); return v.loc; };
+    const ktype = (raw, rn) => { const t = parseType(raw); if (t === undefined) { add('badtype', rn0(rn) + esc(norm(raw))); return 'ext'; } return t; };
     const recs = [], emptyG = []; let emptyRows = 0;
     tbl.body.forEach((r, i) => {
       const rn = tbl.start + i, text = norm(cell(r, 'key')), sgName = norm(cell(r, 'sg')), gName = norm(cell(r, 'group'));
@@ -2992,7 +3032,7 @@ const SEM = (() => {
       for (const kd of FREQ_ORDER) if (has('f_' + kd)) { const v = parseNum(cell(r, 'f_' + kd)); if (Number.isNaN(v)) add('badnum', `${rn0(rn)}${esc(TCOL['f_' + kd].title)}: ${esc(norm(cell(r, 'f_' + kd)))}`); else if (v != null) f[kd] = v; }
       let kd = has('kd') ? parseNum(cell(r, 'kd')) : null; if (Number.isNaN(kd)) { add('badnum', `${rn0(rn)}KD: ${esc(norm(cell(r, 'kd')))}`); kd = null; } if (kd != null) kd = Math.max(0, Math.min(100, kd));
       const stx = norm(cell(r, 'status'));
-      recs.push({ rn, text, e: eng(cell(r, 'engine'), rn), g: geo(cell(r, 'geo'), rn), sgName, gName, url: normUrl(cell(r, 'url')), main: truthy(cell(r, 'main')), tags: splitTags(cell(r, 'tags')), gtags: splitTags(cell(r, 'gtags')), source: norm(cell(r, 'source')) || null, reason: norm(cell(r, 'reason')) || null, f, kd, excluded: !!stx && /отсе|исключ|exclu|удал|минус|stop|стоп|negative/i.test(stx) });
+      recs.push({ rn, text, e: eng(cell(r, 'engine'), rn), g: geo(cell(r, 'geo'), rn), sgName, gName, url: normUrl(cell(r, 'url')), type: has('type') ? ktype(cell(r, 'type'), rn) : null, tags: splitTags(cell(r, 'tags')), gtags: splitTags(cell(r, 'gtags')), source: norm(cell(r, 'source')) || null, reason: norm(cell(r, 'reason')) || null, f, kd, excluded: !!stx && /отсе|исключ|exclu|удал|минус|stop|стоп|negative/i.test(stx) });
     });
     const st = emptyState(), sgIds = {}, sgId = name => !name ? null : sgIds[name] || (sgIds[name] = (() => { const id = uid('s'); st.sgs[id] = { id, name }; return id; })());
     const raw = new Map(), rk = (s, g) => s + '\u0001' + g;
@@ -3001,7 +3041,7 @@ const SEM = (() => {
     const gidOf = new Map();
     for (const R0 of raw.values()) {
       const sid = sgId(R0.sgName);
-      if (!R0.recs.length) { const x = R0.empty, id = uid('g'); st.groups[id] = { id, sgId: sid, name: R0.gName, engine: x.e, geo: x.g, url: x.url, main: null, locked: false, tags: x.gtags }; add('emptyg', rn0(x.rn) + esc(R0.gName)); continue; }
+      if (!R0.recs.length) { const x = R0.empty, id = uid('g'); st.groups[id] = { id, sgId: sid, name: R0.gName, engine: x.e, geo: x.g, url: x.url, locked: false, tags: x.gtags }; add('emptyg', rn0(x.rn) + esc(R0.gName)); continue; }
       const bySl = new Map(); for (const x of R0.recs) { const sk = slk(x.e, x.g); if (!bySl.has(sk)) bySl.set(sk, []); bySl.get(sk).push(x); }
       let parts = [...bySl.entries()];
       if (parts.length > 1) {
@@ -3012,8 +3052,7 @@ const SEM = (() => {
       for (const [sk, a] of parts) {
         const [e, g] = sk.split(':'), id = uid('g'), name = parts.length > 1 ? `${R0.gName} · ${geos.size > 1 ? g : ENG[e].label}` : R0.gName;
         const urls = [...new Set(a.map(x => x.url).filter(Boolean))]; if (urls.length > 1) add('urlconf', `${q(esc(name))}: ${urls.map(esc).join(', ')}`);
-        const mains = a.filter(x => x.main && !x.excluded); if (mains.length > 1) add('multimain', `${q(esc(name))}: ${mains.map(x => q(esc(x.text))).join(', ')}`);
-        st.groups[id] = { id, sgId: sid, name, engine: e, geo: g, url: urls[0] || '', main: null, locked: false, tags: [...new Set(a.flatMap(x => x.gtags))], _main: mains[0] ? mains[0].text : null };
+        st.groups[id] = { id, sgId: sid, name, engine: e, geo: g, url: urls[0] || '', locked: false, tags: [...new Set(a.flatMap(x => x.gtags))] };
         a.forEach(x => gidOf.set(x, id));
       }
     }
@@ -3024,15 +3063,21 @@ const SEM = (() => {
       const id = uid('k'); seen.set(id0, { id, gid });
       let ex = x.excluded, reason = x.excluded ? x.reason || 'Отсеян в файле' : null;
       if (!ex && re) { const w = stopHit(re, x.text); if (w) { add('stop', `${esc(x.text)} — «${esc(w)}»`); if (o.stopExclude) { ex = true; reason = `Стоп-слово «${w}»`; } } }
-      st.keys[id] = { id, text: x.text, engine: x.e, geo: x.g, groupId: gid, f: x.f, kd: x.kd, source: x.source, tags: x.tags, status: ex ? 'excluded' : 'active', reason, exBy: ex ? 'Импорт' : null, exAt: ex ? o.at : null };
+      st.keys[id] = { id, text: x.text, engine: x.e, geo: x.g, groupId: gid, type: x.type, f: x.f, kd: x.kd, source: x.source, tags: x.tags, status: ex ? 'excluded' : 'active', reason, exBy: ex ? 'Импорт' : null, exAt: ex ? o.at : null };
       if (!gid && !ex) add('inbox', rn0(x.rn) + esc(x.text));
     }
-    for (const g of Object.values(st.groups)) { if (g._main) { const m = seen.get(kid(g._main, g.engine, g.geo)); if (m && m.gid === g.id) g.main = m.id; } delete g._main; }
     const byUrl = new Map(); for (const g of Object.values(st.groups)) if (g.url) { if (!byUrl.has(g.url)) byUrl.set(g.url, []); byUrl.get(g.url).push(g.name); }
     for (const [u, names] of byUrl) if (names.length > 1) add('dupurl', `${esc(u)} — ${names.map(n => q(esc(n))).join(', ')}`);
     const ks = Object.values(st.keys), ya = ks.filter(k => k.engine === 'yandex').length, dom = ks.length ? (ya * 2 > ks.length ? 'yandex' : 'google') : o.engine;
     const present = FREQ_ORDER.filter(kd => ks.some(k => k.f[kd] != null));
     st.kinds = present.length ? present.sort((a, b) => (FREQ[a].engine !== dom) - (FREQ[b].engine !== dom)) : [dom === 'yandex' ? 'ws' : 'ahrefs'];
+    { const byG = groupBy(ks, k => k.groupId || ''), kd0 = st.kinds[0];   // тип ключа: не указан ни у одного ключа группы → основной по частотности
+      for (const [gid, a] of byG) {
+        if (!gid || a.some(k => k.type)) { a.forEach(k => { if (!k.type) k.type = 'ext'; }); continue; }
+        const top = a.filter(k => k.status === 'active').sort((x, y) => (y.f[kd0] ?? -1) - (x.f[kd0] ?? -1))[0];
+        a.forEach(k => k.type = k === top ? 'main' : 'ext'); if (top && has('type')) add('autotype', q(esc(st.groups[gid].name)));
+      }
+      if (!has('type') && ks.length) add('notype'); }
     if (!ks.length && !Object.keys(st.groups).length) add('nokeys');
     const ix = indexOf(st);
     return { state: st, has: Object.keys(col), issues: Object.values(iss).sort((a, b) => LV[a.level] - LV[b.level]),
@@ -3064,7 +3109,6 @@ const SEM = (() => {
         }
         B.keys[k.id] = Object.assign(clone(k), { groupId: gid });
       }
-      for (const id of Object.values(newG)) { const g = B.groups[id]; if (g.main && !(B.keys[g.main] && B.keys[g.main].groupId === id)) g.main = null; }
       B.kinds = kindsU; return { B, extra: { exists } };
     }
     const kmap = {}; for (const k of Object.values(B0.keys)) { const a = aByKid.get(kid(k.text, k.engine, k.geo)); kmap[k.id] = a ? a.id : k.id; }
@@ -3091,9 +3135,7 @@ const SEM = (() => {
     for (const s of Object.values(B0.sgs)) { const id = smap[s.id] || s.id; B.sgs[id] = { id, name: s.name }; }
     for (const g of Object.values(B0.groups)) {
       const id = gmap[g.id] || g.id, a = A.groups[id];
-      const ng = { id, sgId: g.sgId ? smap[g.sgId] || g.sgId : null, name: g.name, engine: g.engine, geo: g.geo, url: has.has('url') || !a ? g.url : a.url, main: g.main ? kmap[g.main] : null, locked: a ? !!a.locked : false, tags: has.has('gtags') || !a ? g.tags : clone(a.tags || []) };
-      if (a && !has.has('main')) ng.main = a.main || null;
-      if (a && !a.main && ng.main && ng.main === mainOf(A, ixA, a, kindA)) ng.main = null;   // главный по частотности — не превращаем в явный
+      const ng = { id, sgId: g.sgId ? smap[g.sgId] || g.sgId : null, name: g.name, engine: g.engine, geo: g.geo, url: has.has('url') || !a ? g.url : a.url, locked: a ? !!a.locked : false, tags: has.has('gtags') || !a ? g.tags : clone(a.tags || []) };
       B.groups[id] = ng;
     }
     for (const k of Object.values(B0.keys)) {
@@ -3102,7 +3144,7 @@ const SEM = (() => {
         if (!has.has('status')) { Object.assign(nk2, { status: a.status, reason: a.reason, exBy: a.exBy, exAt: a.exAt }); if (a.status === 'excluded') nk2.groupId = a.groupId && B.groups[a.groupId] ? a.groupId : null; }
         else if (a.status === 'excluded' && nk2.status === 'excluded') Object.assign(nk2, { reason: has.has('reason') && k.reason ? k.reason : a.reason, exBy: a.exBy, exAt: a.exAt });
         const f = {}; for (const kd of FREQ_ORDER) { const src = has.has('f_' + kd) ? k.f : a.f; if (src && src[kd] != null) f[kd] = src[kd]; } nk2.f = f;
-        if (!has.has('kd')) nk2.kd = a.kd; if (!has.has('source')) nk2.source = a.source; if (!has.has('tags')) nk2.tags = clone(a.tags || []);
+        if (!has.has('type')) nk2.type = a.type || nk2.type; if (!has.has('kd')) nk2.kd = a.kd; if (!has.has('source')) nk2.source = a.source; if (!has.has('tags')) nk2.tags = clone(a.tags || []);
       }
       B.keys[id] = nk2;
     }
@@ -3132,13 +3174,13 @@ const SEM = (() => {
   function exportRows(st, o = {}) {
     const ix = indexOf(st), kind = primaryKind(st), rows = [], okK = k => (!o.keys || o.keys.has(k.id)) && (!o.slice || sliceOf(k) === o.slice);
     const byF = (a, b) => (fv(b, kind) ?? -1) - (fv(a, kind) ?? -1);
-    const row = (k, g, mainId) => TEMPLATE.map(c => {
+    const row = (k, g) => TEMPLATE.map(c => {
       switch (c.k) {
         case 'sg': return g ? sgNameOf(st, g) : '';
         case 'group': return g ? g.name : '';
         case 'url': return g ? g.url || '' : '';
         case 'key': return k ? k.text : '';
-        case 'main': return k && g && mainId === k.id ? 'да' : '';
+        case 'type': return k ? (k.type === 'main' ? 'основной' : 'расширяющий') : '';
         case 'engine': return (ENG[k ? k.engine : g.engine] || {}).label || '';
         case 'geo': return k ? k.geo : g.geo;
         case 'kd': return k && k.kd != null ? k.kd : '';
@@ -3152,9 +3194,9 @@ const SEM = (() => {
     });
     for (const g of orderedGroups(st, ix)) {
       if (o.slice && sliceOf(g) !== o.slice) continue;
-      const m = mainOf(st, ix, g, kind), ks = (ix.kByG.get(g.id) || []).filter(okK).sort((a, b) => (b.id === m) - (a.id === m) || byF(a, b));
+      const ks = (ix.kByG.get(g.id) || []).filter(okK).sort((a, b) => (b.type === 'main') - (a.type === 'main') || byF(a, b));
       if (!ks.length) { if (!o.keys || (o.groups && o.groups.has(g.id))) rows.push(row(null, g, null)); continue; }
-      ks.forEach(k => rows.push(row(k, g, m)));
+      ks.forEach(k => rows.push(row(k, g)));
     }
     ix.inbox.filter(okK).sort(byF).forEach(k => rows.push(row(k, null, null)));
     if (o.excluded) ix.excluded.filter(okK).forEach(k => rows.push(row(k, k.groupId && st.groups[k.groupId] || null, null)));
@@ -3177,12 +3219,12 @@ const SEM = (() => {
     XLSX.writeFile(wb, name); return 'xlsx';
   }
   const TPL_EXAMPLE = [
-    ['Bonusy', 'casino bonus bez vkladu', '/bonusy/bez-vkladu/', 'casino bonus bez vkladu', 'да', 'Google', 'CZ', 5400, 4400, '', '', 38, 'Ahrefs', 'категория, приоритет', '', 'активен', ''],
-    ['Bonusy', 'casino bonus bez vkladu', '/bonusy/bez-vkladu/', 'bonus bez vkladu 2026', '', 'Google', 'CZ', 1300, 1600, '', '', 31, 'Ahrefs', '', '', 'активен', ''],
-    ['Bonusy', 'casino bonus bez vkladu', '/bonusy/bez-vkladu/', 'casino bonus bez vkladu za registraci', '', 'Google', 'CZ', 700, 880, '', '', 27, 'Google KP', '', 'проверить', 'активен', ''],
-    ['Bonusy', 'free spiny', '/bonusy/free-spiny/', 'free spiny', 'да', 'Google', 'CZ', 3600, 2900, '', '', 35, 'Ahrefs', 'категория', '', 'активен', ''],
-    ['Bonusy', 'free spiny', '/bonusy/free-spiny/', 'free spiny bez vkladu', '', 'Google', 'CZ', 2400, 1900, '', '', 33, 'Ahrefs', '', '', 'активен', ''],
-    ['', '', '', 'casino hry zdarma', '', 'Google', 'CZ', 900, 720, '', '', 12, 'Ahrefs', '', '', 'отсеян', 'Нерелевантно: бесплатные игры'],
+    ['Bonusy', 'casino bonus bez vkladu', '/bonusy/bez-vkladu/', 'casino bonus bez vkladu', 'основной', 'Google', 'cs-CZ', 5400, 4400, '', '', 38, 'Ahrefs', 'категория, приоритет', '', 'активен', ''],
+    ['Bonusy', 'casino bonus bez vkladu', '/bonusy/bez-vkladu/', 'bonus bez vkladu 2026', 'расширяющий', 'Google', 'cs-CZ', 1300, 1600, '', '', 31, 'Ahrefs', '', '', 'активен', ''],
+    ['Bonusy', 'casino bonus bez vkladu', '/bonusy/bez-vkladu/', 'casino bonus bez vkladu za registraci', 'расширяющий', 'Google', 'cs-CZ', 700, 880, '', '', 27, 'Google KP', '', 'проверить', 'активен', ''],
+    ['Bonusy', 'free spiny', '/bonusy/free-spiny/', 'free spiny', 'основной', 'Google', 'cs-CZ', 3600, 2900, '', '', 35, 'Ahrefs', 'категория', '', 'активен', ''],
+    ['Bonusy', 'free spiny', '/bonusy/free-spiny/', 'free spiny bez vkladu', 'расширяющий', 'Google', 'cs-CZ', 2400, 1900, '', '', 33, 'Ahrefs', '', '', 'активен', ''],
+    ['', '', '', 'casino hry zdarma', '', 'Google', 'cs-CZ', 900, 720, '', '', 12, 'Ahrefs', '', '', 'отсеян', 'Нерелевантно: бесплатные игры'],
   ];
   const downloadTemplate = fmt => { const r = writeFile(TPL_EXAMPLE, 'shablon-semantiki.xlsx', fmt, null); smToast(r === 'fallback' ? 'Excel недоступен без сети — шаблон скачан в CSV' : 'Шаблон скачан'); };
   function demoFile() {   // пример файла «с проблемами»: нестандартные заголовки, дубли, ключи без группы, смешанное гео, повтор URL
@@ -3198,10 +3240,10 @@ const SEM = (() => {
       ['Zahlungsmethoden', 'paypal casino', '/zahlung/paypal/', ['paypal casino', 'online casino paypal', 'casino mit paypal', 'paypal casino'], 8000],
       ['Spiele', 'online slots', '/spiele/slots/', ['online slots', 'online slots echtgeld', 'beste online slots', 'casino spiele kostenlos'], 10000],
     ];
-    for (const [sg, g, url, ks, base] of D) ks.forEach((k, i) => body.push([sg, g, url, k, i === 0 ? 'да' : '', 'Google', 'DE', niceA(i ? base * (0.05 + rnd() * 0.3) : base), 18 + Math.round(rnd() * 50), i === 0 && sg === 'Bonus' ? 'категория' : '', '']));
-    body.splice(15, 0, ['Online Casinos', 'online casino ohne lizenz', '/ohne-lizenz/', 'online casino ohne lizenz österreich', '', 'Google', 'AT', 1900, 29, '', 'проверить гео'], ['Online Casinos', 'online casino ohne lizenz', '/ohne-lizenz/', 'casino ohne lizenz at', '', 'Google', 'Österreich', 700, 22, '', '']);
-    body.push(['', '', '', 'casino mit sofortüberweisung', '', 'Google', 'DE', 2400, 31, '', ''], ['', '', '', 'beste casino app', '', 'Google', 'DE', 'n/a', 40, '', 'частотность не собралась'], ['', '', '', '', '', '', '', '', '', '', 'Итого: 40 строк'],
-      ['Online Casinos', 'casino ohne einzahlung', '/ohne-einzahlung/', '', '', 'Google', 'DE', '', '', '', 'страницу сделаем позже']);
+    for (const [sg, g, url, ks, base] of D) ks.forEach((k, i) => body.push([sg, g, url, k, i === 0 ? 'да' : '', 'Google', 'de-DE', niceA(i ? base * (0.05 + rnd() * 0.3) : base), 18 + Math.round(rnd() * 50), i === 0 && sg === 'Bonus' ? 'категория' : '', '']));
+    body.splice(15, 0, ['Online Casinos', 'online casino ohne lizenz', '/ohne-lizenz/', 'online casino ohne lizenz österreich', '', 'Google', 'de-AT', 1900, 29, '', 'проверить гео'], ['Online Casinos', 'online casino ohne lizenz', '/ohne-lizenz/', 'casino ohne lizenz at', '', 'Google', 'Österreich', 700, 22, '', '']);
+    body.push(['', '', '', 'casino mit sofortüberweisung', '', 'Google', 'de-DE', 2400, 31, '', ''], ['', '', '', 'beste casino app', '', 'Google', 'DE', 'n/a', 40, '', 'частотность не собралась'], ['', '', '', '', '', '', '', '', '', '', 'Итого: 40 строк'],
+      ['Online Casinos', 'casino ohne einzahlung', '/ohne-einzahlung/', '', '', 'Google', 'de-DE', '', '', '', 'страницу сделаем позже']);
     return { header: H, body, start: 2, file: 'primer-semantiki-de.xlsx', size: 18432, info: {}, demo: true };
   }
   function demoUpdateFile(st, meta, version) {   // «как будто сеошник поправил выгрузку в Excel»: переименовал группу, перенёс ключи, добавил и удалил ключи, сменил URL
@@ -3211,15 +3253,15 @@ const SEM = (() => {
     const big = groups.filter(gk => rowsOf(gk).length >= 6);
     if (big.length >= 4) {
       const ren = big[1]; rowsOf(ren).forEach(r => r[ci('group')] = r[ci('group')] + ' 2026');
-      const src = rowsOf(big[2]), dst = rowsOf(big[3])[0]; if (dst && src[0][ci('geo')] === dst[ci('geo')]) src.slice(-3).forEach(r => { r[ci('sg')] = dst[ci('sg')]; r[ci('group')] = dst[ci('group')]; r[ci('url')] = dst[ci('url')]; r[ci('main')] = ''; });
+      const src = rowsOf(big[2]), dst = rowsOf(big[3])[0]; if (dst && src[0][ci('geo')] === dst[ci('geo')]) src.slice(-3).forEach(r => { r[ci('sg')] = dst[ci('sg')]; r[ci('group')] = dst[ci('group')]; r[ci('url')] = dst[ci('url')]; r[ci('type')] = 'расширяющий'; });
       const u = rowsOf(big[0]); if (u[0][ci('url')]) { const nu = u[0][ci('url')].replace(/\/$/, '') + '-2026/'; u.forEach(r => r[ci('url')] = nu); }
     }
-    const kill = act.filter(r => !r[ci('main')]).slice(-40).filter(() => rnd() < .12).slice(0, 4); for (const r of kill) rows.splice(rows.indexOf(r), 1);
+    const kill = act.filter(r => r[ci('type')] !== 'основной').slice(-40).filter(() => rnd() < .12).slice(0, 4); for (const r of kill) rows.splice(rows.indexOf(r), 1);
     act.slice(0, 60).filter(() => rnd() < .2).slice(0, 10).forEach(r => { const c = ci('f_' + primaryKind(st)); if (r[c] !== '') r[c] = niceA(Math.max(10, r[c] * (0.7 + rnd() * 0.7))); });
     const have = new Set(rows.map(r => r[ci('key')].toLowerCase() + '|' + r[ci('geo')]));
     const tpl = rowsOf(groups[Math.min(4, groups.length - 1)] || '')[0];
     if (tpl) {
-      const base = tpl[ci('group')], newRow = (key, g, url, f) => { const r = tpl.slice(); r[ci('group')] = g; r[ci('url')] = url; r[ci('key')] = key; r[ci('main')] = ''; r[ci('kd')] = 20 + Math.round(rnd() * 30); r[ci('source')] = 'Ahrefs'; r[ci('tags')] = ''; r[ci('status')] = 'активен'; r[ci('reason')] = ''; TEMPLATE.forEach((c, i) => { if (c.freq) r[i] = ''; }); r[ci('f_' + primaryKind(st))] = f; return r; };
+      const base = tpl[ci('group')], newRow = (key, g, url, f) => { const r = tpl.slice(); r[ci('group')] = g; r[ci('url')] = url; r[ci('key')] = key; r[ci('type')] = 'расширяющий'; r[ci('kd')] = 20 + Math.round(rnd() * 30); r[ci('source')] = 'Ahrefs'; r[ci('tags')] = ''; r[ci('status')] = 'активен'; r[ci('reason')] = ''; TEMPLATE.forEach((c, i) => { if (c.freq) r[i] = ''; }); r[ci('f_' + primaryKind(st))] = f; return r; };
       const addK = (key, g, url, f) => { const id0 = key.toLowerCase() + '|' + tpl[ci('geo')]; if (have.has(id0)) return; have.add(id0); rows.push(newRow(key, g, url, f)); };
       ['top', 'online', 'recenze 2026'].forEach((s, i) => addK(`${base} ${s}`, base, tpl[ci('url')], niceA(400 / (i + 1))));
       const ng = `${base} pro začátečníky`; ['', ' návod', ' tipy'].forEach((s, i) => addK(ng + s, ng, tpl[ci('url')].replace(/\/$/, '') + '-zacatecnici/', niceA(320 / (i + 1))));
@@ -3232,18 +3274,17 @@ const SEM = (() => {
   const listRows = () => LIST || (LIST = allIds().map(summary).filter(Boolean));
   const invalidate = () => { LIST = null; };
   const engLabel = r => { const e = [...new Set(r.slices.map(([sk]) => sk.split(':')[0]))]; return e.length ? e.map(x => ENG[x].label).join(' + ') : '— пустая'; };
-  const crabHtml = r => { const d = { synced: '', changes: 'y', none: 'off' }[r.crab]; const t = Object.entries(r.crabSlices || {}).map(([sk, v]) => `${sliceLabel(sk)}: ${CRAB_L[v].toLowerCase()}`).join('\n'); return `<span class="sm-crab" title="${esc(t)}"><span class="dot ${d}"></span>${CRAB_L[r.crab]}</span>`; };
+  const crabHtml = r => { const cr = r.crab || []; if (!cr.length) return '<span class="dash">—</span>'; return `<span class="sm-crab" title="${esc(crabTip(cr))}"><span class="dot"></span>${nw(new Set(cr.map(x => x.projectId)).size, 'project')} · v${Math.max(...cr.map(x => x.version))}</span>`; };
   W.sem = ['семантика', 'семантики', 'семантик'];
   TABLES.semantics = makeTable({
     key: 'semantics', route: '#/semantics', title: 'Семантика', addLabel: '+ Новая семантика',
-    addMenu: [{ id: 'file', label: 'Загрузить файл', icon: IC.upload }, { id: 'empty', label: 'Пустая семантика', icon: IC.plus }, { id: 'agent', label: 'Собрать агентом', icon: IC.spark, soon: true }],
-    onAdd: id => id === 'file' ? openImport({}) : id === 'empty' ? openCreate({}) : openSoon('agent'),
+    addMenu: [{ id: 'file', label: 'Загрузить файл', icon: IC.upload }, { id: 'empty', label: 'Пустая семантика', icon: IC.plus }, { id: 'agent', label: 'Собрать агентом', icon: IC.spark, soon: true }, { id: 'extend', label: 'Расширить семантику сайта', icon: IC.spark, soon: true }],
+    onAdd: id => id === 'file' ? openImport({}) : id === 'empty' ? openCreate({}) : openSoon(id),
     rows: listRows, hay: r => r.hay, searchPlaceholder: 'Поиск по названию и идее…',
     defaultSort: { key: 'updated', dir: 'desc' }, defaultPinned: ['name'], hidden: ['sg', 'inbox', 'version', 'created', 'owner'],
     tabs: [{ id: 'active', label: 'Активные', test: r => !r.archived }, { id: 'archive', label: 'Архив', test: r => r.archived }],
     quick: [
       { id: 'mine', label: 'Мои', chip: 'Автор: я', test: r => r.owner === USER },
-      { id: 'crab', label: 'Есть изменения для crab', chip: 'crab: есть изменения', icon: I.alert, test: r => r.crab === 'changes' },
       { id: 'noproj', label: 'Без проекта', chip: 'Без проекта', test: r => !r.projects.length },
     ],
     columns: [
@@ -3254,9 +3295,9 @@ const SEM = (() => {
       { key: 'k', label: 'Ключей', type: 'number', width: 94, num: true, get: r => r.k, render: r => fmtNum(r.k) },
       { key: 'inbox', label: 'Входящие', type: 'number', width: 98, num: true, get: r => r.inbox, render: r => r.inbox ? `<span style="color:#b45309">${fmtNum(r.inbox)}</span>` : '<span class="dash">—</span>' },
       { key: 'fsum', label: 'Σ частотность', type: 'number', width: 132, num: true, get: r => r.fsum, render: r => r.fsum == null ? '<span class="dash">—</span>' : `${fmtNum(r.fsum)} <span class="id" title="${esc(FREQ[r.kind].label)}">${FREQ[r.kind].short}</span>`, csv: r => r.fsum ?? '' },
-      { key: 'status', label: 'Статус', type: 'enum', width: 140, get: r => r.status, labels: STATUS_L, order: ['draft', 'ready', 'monitoring'], render: r => `<span class="sm-st ${r.status}">${STATUS_L[r.status]}</span>`, csv: r => STATUS_L[r.status], optHtml: v => `<span class="sm-st ${v}">${STATUS_L[v]}</span>` },
+      { key: 'status', label: 'Статус', type: 'enum', width: 140, get: r => r.status, labels: STATUS_L, order: ['draft', 'ready'], render: r => `<span class="sm-st ${r.status}">${STATUS_L[r.status]}</span>`, csv: r => STATUS_L[r.status], optHtml: v => `<span class="sm-st ${v}">${STATUS_L[v]}</span>` },
       { key: 'projects', label: 'Проекты', type: 'list', width: 250, sortable: false, filterable: false, render: r => r.projects.length ? `<div class="sm-pl">${r.projects.map(p0 => { const p = projectById(p0.id); return `<span class="link" data-open="${p0.id}" title="${esc(p ? p.name + ' · ' + projectDomainsText(p) : '')}">${esc(p ? p.name : '#' + p0.id)}${p0.mode === 'copy' ? '<span class="sm-mode">копия</span>' : ''}</span>`; }).join('')}</div>` : '<span class="dash">—</span>', csv: r => r.projects.map(p0 => (projectById(p0.id) || {}).name || p0.id).join(', ') },
-      { key: 'crab', label: 'crab', type: 'enum', width: 170, get: r => r.crab, labels: CRAB_L, order: ['synced', 'changes', 'none'], render: crabHtml, csv: r => CRAB_L[r.crab] },
+      { key: 'crab', label: 'В crab', type: 'enum', width: 150, get: r => (r.crab || []).length ? 'yes' : 'no', labels: { yes: 'Добавлена', no: 'Не добавлена' }, order: ['yes', 'no'], render: crabHtml, csv: r => (r.crab || []).map(x => `${(projectById(x.projectId) || {}).name || x.projectId} · ${x.slice.split(':')[1]} · v${x.version}`).join(', ') },
       { key: 'team', label: 'Команда', type: 'enum', width: 140, get: r => r.team, render: r => esc(r.team) },
       { key: 'owner', label: 'Автор', type: 'enum', width: 110, get: r => r.owner, render: r => esc(r.owner) },
       { key: 'version', label: 'Версия', type: 'number', width: 84, num: true, get: r => r.version, render: r => `<span class="id">v${r.version}</span>` },
@@ -3272,23 +3313,23 @@ const SEM = (() => {
 
   /* ---------- 11. Редактор: состояние, сборка строк, отрисовка ---------- */
   const RH = { s: 44, g: 40, k: 34, e: 34, x: 36 }, RHok = {};   // высоты строк (уточняются замером после первой отрисовки)
-  const EDCOLS = [{ k: 'url', l: 'URL', w: 240 }, { k: 'slice', l: 'ПС · гео', w: 96 }, { k: 'freq', l: 'Частотность', w: 162, num: true }, { k: 'kd', l: 'KD', w: 64, num: true }, { k: 'source', l: 'Источник', w: 116 }, { k: 'tags', l: 'Метки', w: 170 }];
-  const EXCOLS = [{ k: 'was', l: 'Была в группе', w: 240 }, { k: 'slice', l: 'ПС · гео', w: 96 }, { k: 'freq', l: 'Частотность', w: 132, num: true }, { k: 'reason', l: 'Причина', w: 250 }, { k: 'who', l: 'Кто и когда', w: 170 }];
-  const blankF = () => ({ fmin: null, fmax: null, kdmin: null, kdmax: null, tags: [], gtags: [], src: [], problem: '' });
+  const EDCOLS = [{ k: 'url', l: 'URL', w: 240 }, { k: 'slice', l: 'ПС · язык-гео', w: 120 }, { k: 'type', l: 'Тип ключа', w: 118 }, { k: 'freq', l: 'Частотность', w: 162, num: true }, { k: 'kd', l: 'KD', w: 64, num: true }, { k: 'source', l: 'Источник', w: 116 }, { k: 'tags', l: 'Метки', w: 170 }];
+  const EXCOLS = [{ k: 'was', l: 'Была в группе', w: 240 }, { k: 'slice', l: 'ПС · язык-гео', w: 120 }, { k: 'freq', l: 'Частотность', w: 132, num: true }, { k: 'reason', l: 'Причина', w: 250 }, { k: 'who', l: 'Кто и когда', w: 170 }];
+  const blankF = () => ({ fmin: null, fmax: null, kdmin: null, kdmax: null, ktype: '', tags: [], gtags: [], src: [], problem: '' });
   const groupBy = (arr, fn) => { const m = new Map(); for (const x of arr) { const k = fn(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
   function bsearch(a, y) { let lo = 0, hi = a.length - 1, r = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (a[m] <= y) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
   let ED = null, edRoot = null, edTok = 0;
   function edState(id, data, embed) {
-    return { id, embed, meta: data.meta, st: data.state, versions: data.versions, ix: null, crab: null,
+    return { id, embed, meta: data.meta, st: data.state, versions: data.versions, ix: null,
       tab: 'all', slice: '', q: '', kind: data.state.kinds[0] || 'ahrefs', view: 'table', f: blankF(), sort: { k: 'freq', d: 'desc' },
       closedG: new Set(), closedS: new Set(), selK: new Set(), selG: new Set(), anchor: null,
       menu: null, drawer: null, cmp: null, find: { q: '', mode: 'contains', scope: 'all', act: 'select', tag: '' }, undo: [], redo: [],
       rows: [], offs: [], total: 0, win: null, ctxKey: null, edit: null, flash: null, saved: 0, structOpen: new Set(),
       hidden: new Set(store.get('sem.cols', [])), dropOk: false };
   }
-  const kfOn = () => { const f = ED.f; return f.fmin != null || f.fmax != null || f.kdmin != null || f.kdmax != null || f.tags.length > 0 || f.src.length > 0 || f.problem === 'nofreq'; };
-  const gfOn = () => ED.f.gtags.length > 0 || ['nourl', 'dupurl', 'single', 'empty'].includes(ED.f.problem);
-  const fCount = () => { const f = ED.f; return (f.fmin != null || f.fmax != null ? 1 : 0) + (f.kdmin != null || f.kdmax != null ? 1 : 0) + (f.tags.length ? 1 : 0) + (f.gtags.length ? 1 : 0) + (f.src.length ? 1 : 0) + (f.problem ? 1 : 0); };
+  const kfOn = () => { const f = ED.f; return f.fmin != null || f.fmax != null || f.kdmin != null || f.kdmax != null || f.tags.length > 0 || f.src.length > 0 || !!f.ktype || f.problem === 'nofreq'; };
+  const gfOn = () => ED.f.gtags.length > 0 || ['nourl', 'dupurl', 'single', 'empty', 'nomain'].includes(ED.f.problem);
+  const fCount = () => { const f = ED.f; return (f.fmin != null || f.fmax != null ? 1 : 0) + (f.kdmin != null || f.kdmax != null ? 1 : 0) + (f.ktype ? 1 : 0) + (f.tags.length ? 1 : 0) + (f.gtags.length ? 1 : 0) + (f.src.length ? 1 : 0) + (f.problem ? 1 : 0); };
   function keyPass(k) {
     const S = ED, f = S.f; if (S.slice && sliceOf(k) !== S.slice) return false;
     const v = fv(k, S.kind);
@@ -3296,6 +3337,7 @@ const SEM = (() => {
     if (f.kdmin != null && (k.kd == null || k.kd < f.kdmin)) return false; if (f.kdmax != null && (k.kd == null || k.kd > f.kdmax)) return false;
     if (f.tags.length && !f.tags.some(t => (k.tags || []).includes(t))) return false;
     if (f.src.length && !f.src.includes(k.source || '')) return false;
+    if (f.ktype && (k.type || 'ext') !== f.ktype) return false;
     if (f.problem === 'nofreq' && v != null) return false;
     return true;
   }
@@ -3306,6 +3348,7 @@ const SEM = (() => {
     if (f.problem === 'dupurl' && !(g.url && S.ix.urlCnt.get(g.url) > 1)) return false;
     if (f.problem === 'single' && ks.length !== 1) return false;
     if (f.problem === 'empty' && ks.length) return false;
+    if (f.problem === 'nomain' && (!ks.length || ks.some(k => k.type === 'main'))) return false;
     return true;
   }
   const cmpBy = (get, d, str) => (a, b) => { const x = get(a), y = get(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; const r = str ? String(x).localeCompare(String(y), 'ru') : x - y; return d === 'asc' ? r : -r; };
@@ -3334,13 +3377,12 @@ const SEM = (() => {
           rows.push({ t: 'g', id: x.g.id, g: x.g, ks: x.ks, vis: x.vis, fs: x.fs, kd: x.kd });
           if (S.closedG.has(x.g.id)) continue;
           if (!x.vis.length) { rows.push({ t: 'e', gid: x.g.id, text: x.ks.length ? 'Ключи группы скрыты фильтром' : 'Пустая группа — перетащите сюда ключи' }); continue; }
-          const m = mainOf(st, ix, x.g, primaryKind(st));
-          x.vis.slice().sort((a, b) => (b.id === m) - (a.id === m) || kCmp(a, b)).forEach(k => rows.push({ t: 'k', id: k.id, k, g: x.g, main: k.id === m }));
+          x.vis.slice().sort((a, b) => (b.type === 'main') - (a.type === 'main') || kCmp(a, b)).forEach(k => rows.push({ t: 'k', id: k.id, k, g: x.g }));   // основные — вверху группы
         }
       }
     } else if (S.tab === 'inbox') {
       const ks = ix.inbox.filter(k => keyPass(k) && (!q || k.text.toLowerCase().includes(q))).sort(kCmp), bs = groupBy(ks, sliceOf);
-      for (const [sl, arr] of bs) { if (bs.size > 1) rows.push({ t: 'x', html: `${sliceHtml(sl)} ${esc(GEO[sl.split(':')[1]] || '')}`, n: arr.length }); arr.forEach(k => rows.push({ t: 'k', id: k.id, k, g: null })); }
+      for (const [sl, arr] of bs) { if (bs.size > 1) rows.push({ t: 'x', html: `${sliceHtml(sl)} ${esc(locName(sl.split(':')[1]))}`, n: arr.length }); arr.forEach(k => rows.push({ t: 'k', id: k.id, k, g: null })); }
     } else {
       const ks = ix.excluded.filter(k => keyPass(k) && (!q || k.text.toLowerCase().includes(q) || (k.reason || '').toLowerCase().includes(q))).sort(kCmp);
       for (const [r, arr] of [...groupBy(ks, k => k.reason || 'Без причины')].sort((a, b) => b[1].length - a[1].length)) { rows.push({ t: 'x', html: esc(r), n: arr.length }); arr.forEach(k => rows.push({ t: 'k', id: k.id, k, g: null, ex: true })); }
@@ -3365,10 +3407,10 @@ const SEM = (() => {
   const hitsHtml = () => { const n = ED.rows.filter(r => r.t === 'k').length; return ED.q ? `<span class="hits" data-hits>${fmtNum(n)} ${pl(n, W.key)}</span>` : '<span data-hits></span>'; };
 
   function headHtml() {
-    const S = ED, m = S.meta, last = S.versions[S.versions.length - 1], c = S.crab;
+    const S = ED, m = S.meta, last = S.versions[S.versions.length - 1], cr = m.crab || [];
     const proj = (m.projects || []).map(p0 => { const p = projectById(p0.id); return `<span class="link" data-open="${p0.id}" title="${esc(p ? projectDomainsText(p) : '')}">${esc(p ? p.name : '#' + p0.id)}</span>${p0.mode === 'copy' ? '<span class="sm-mode">копия</span>' : ''}`; }).join(', ');
-    const crabTxt = !c || c.overall === 'none' ? '<span class="sm-crab"><span class="dot off"></span>crab: не отправлена</span>'
-      : `<span class="sm-crab" title="${esc(Object.entries(c.slices).map(([sk, v]) => `${sliceLabel(sk)}: ${CRAB_L[v].toLowerCase()}`).join('\n'))}"><span class="dot ${c.overall === 'synced' ? '' : 'y'}"></span>crab: ${c.overall === 'synced' ? 'синхронизирована' : 'есть изменения'}</span>`;
+    const crabTxt = cr.length ? `<span class="sm-crab" title="${esc(crabTip(cr))}"><span class="dot"></span>в crab: ${nw(new Set(cr.map(r => r.projectId)).size, 'project')} · v${Math.max(...cr.map(r => r.version))}</span>`
+      : '<span class="sm-crab" title="В crab семантику добавляют из проекта: вкладка «Семантика» проекта → «Добавить в crab»"><span class="dot off"></span>не добавлена в crab</span>';
     const by = last.by.type === 'import' ? 'импорт' : last.by.name;
     return `<div class="sm-head"><div class="sm-hl">
         <div class="sm-title">${S.edit && S.edit.e === 'name' ? `<input class="sm-h1in" data-editin value="${esc(S.edit.val ?? m.name)}" maxlength="120">` : `<h1 data-edname title="Нажмите, чтобы переименовать">${esc(m.name)}</h1>`}
@@ -3383,13 +3425,12 @@ const SEM = (() => {
         <button class="btn" data-act="import" title="Обновить или дополнить из файла">${IC.upload} Импорт</button>
         <button class="btn" data-act="export" title="Выгрузить по шаблону">${I.dl} Экспорт</button>
         <button class="btn" data-act="attach">${IC.link} Привязать к проекту</button>
-        <button class="btn primary" data-act="crab">${IC.crab} Отправить в crab${c && c.overall === 'changes' ? ' <span class="sm-dot" title="Есть изменения, не отправленные в crab"></span>' : ''}</button>
         <button class="btn icon" data-tmenu="more" title="Ещё">${I.dots}</button></div></div>`;
   }
   function problems() {   // счётчики проблем с учётом среза
     const S = ED, ix = S.ix, sl = S.slice, gs = Object.values(S.st.groups).filter(g => !sl || sliceOf(g) === sl), kind = S.kind;
     let nofreq = 0; for (const arr of ix.kByG.values()) for (const k of arr) if ((!sl || sliceOf(k) === sl) && fv(k, kind) == null) nofreq++;
-    return { nourl: gs.filter(g => !g.url).length, dupurl: gs.filter(g => g.url && ix.urlCnt.get(g.url) > 1).length, single: gs.filter(g => (ix.kByG.get(g.id) || []).length === 1).length, empty: gs.filter(g => !(ix.kByG.get(g.id) || []).length).length, nofreq };
+    return { nourl: gs.filter(g => !g.url).length, dupurl: gs.filter(g => g.url && ix.urlCnt.get(g.url) > 1).length, single: gs.filter(g => (ix.kByG.get(g.id) || []).length === 1).length, empty: gs.filter(g => !(ix.kByG.get(g.id) || []).length).length, nomain: gs.filter(g => { const ks = ix.kByG.get(g.id) || []; return ks.length && !ks.some(k => k.type === 'main'); }).length, nofreq };
   }
   function subHtml() {
     const S = ED, ix = S.ix, sl = S.slice, inSl = k => !sl || sliceOf(k) === sl;
@@ -3423,6 +3464,7 @@ const SEM = (() => {
     const rng = (a, b) => `${a != null ? 'от ' + fmtNum(a) : ''}${a != null && b != null ? ' ' : ''}${b != null ? 'до ' + fmtNum(b) : ''}`;
     if (f.fmin != null || f.fmax != null) ch.push(c(`Частотность ${FREQ[S.kind].short}`, rng(f.fmin, f.fmax), 'freq'));
     if (f.kdmin != null || f.kdmax != null) ch.push(c('KD', rng(f.kdmin, f.kdmax), 'kd'));
+    if (f.ktype) ch.push(c('Тип ключа', f.ktype === 'main' ? 'основные' : 'расширяющие', 'ktype'));
     if (f.problem) ch.push(c('Проблема', PROBLEMS[f.problem], 'problem'));
     if (f.tags.length) ch.push(c('Метки ключа', f.tags.join(', '), 'tags'));
     if (f.gtags.length) ch.push(c('Метки группы', f.gtags.join(', '), 'gtags'));
@@ -3527,6 +3569,7 @@ const SEM = (() => {
       const cells = cols.map(c => cell(c,
         c.k === 'url' ? `<button class="sm-url ${g.url ? '' : 'none'} ${dup ? 'dup' : ''}" data-tmenu="url" data-key="${g.id}" title="${g.url ? (dup ? 'Этот URL указан ещё у другой группы' : 'Изменить URL') : 'Задать URL страницы'}">${g.url ? `<span>${hl(g.url, q)}</span>` : '+ URL'}</button>`
         : c.k === 'slice' ? sliceHtml(sliceOf(g))
+        : c.k === 'type' ? (() => { const n = r.ks.filter(k => k.type === 'main').length; return r.ks.length ? (n ? `<span class="sm-gtype" title="Основных ключей в группе">${fmtNum(n)} осн.</span>` : '<span class="sm-gtype warn" title="В группе нет основного ключа — отметьте ключ, под который делается страница">нет основного</span>') : ''; })()
         : c.k === 'freq' ? `<b style="font-weight:600">${fF(r.fs)}</b>`
         : c.k === 'kd' ? `<span class="sm-kdavg" title="Средний KD группы">${r.kd ?? '—'}</span>`
         : c.k === 'tags' ? `<div class="sm-tags">${(g.tags || []).map(t => `<span class="sm-tag g">${esc(t)}</span>`).join('')}</div>` : '')).join('');
@@ -3540,6 +3583,7 @@ const SEM = (() => {
     const wasG = k.groupId && S.st.groups[k.groupId];
     const cells = cols.map(c => cell(c,
       c.k === 'slice' ? (S.tab === 'all' ? '' : sliceHtml(sliceOf(k)))
+      : c.k === 'type' ? `<button class="sm-ktype ${k.type === 'main' ? 'main' : ''}" data-ktype="${k.id}" title="Тип ключа — нажмите, чтобы сменить">${k.type === 'main' ? 'основной' : 'расширяющий'}</button>`
       : c.k === 'freq' ? fF(fv(k, kind))
       : c.k === 'kd' ? kdHtml(k.kd)
       : c.k === 'source' ? (k.source ? `<span class="sm-src">${esc(k.source)}</span>` : '<span class="dash">—</span>')
@@ -3549,7 +3593,7 @@ const SEM = (() => {
       : c.k === 'who' ? `<span class="sm-was">${esc(k.exBy || '—')}${k.exAt ? ' · ' + esc(ago(k.exAt)) : ''}</span>` : '')).join('');
     return `<tr class="sm-k ${sel ? 'sel' : ''} ${gsel ? 'gsel' : ''} ${r.g && r.g.locked ? 'locked' : ''} ${S.flash === k.id ? 'flash' : ''}" data-row="k:${k.id}" ${r.g ? `data-drop="g:${r.g.id}"` : ''} ${editing ? '' : `draggable="true" data-dg="k:${k.id}"`}>
       <td class="chk"><input type="checkbox" data-selk="${k.id}" ${sel ? 'checked' : ''} aria-label="Выделить ключ"></td>
-      <td><div class="sm-kin" ${S.tab === 'all' ? '' : 'style="padding-left:4px"'}>${r.main ? `<span class="sm-main" title="Главный ключ группы">${I.star(true)}</span>` : ''}${editing ? `<input class="sm-in" data-editin value="${esc(S.edit.val ?? k.text)}">` : `<span class="sm-kt" data-renk="${k.id}" title="${esc(k.text)}">${hl(k.text, q)}</span>`}<button class="sm-copy" data-copy="${k.id}" title="Скопировать ключ">${IC.copy}</button></div></td>
+      <td><div class="sm-kin" ${S.tab === 'all' ? '' : 'style="padding-left:4px"'}>${editing ? `<input class="sm-in" data-editin value="${esc(S.edit.val ?? k.text)}">` : `<span class="sm-kt" data-renk="${k.id}" title="${esc(k.text)}">${hl(k.text, q)}</span>`}<button class="sm-copy" data-copy="${k.id}" title="Скопировать ключ">${IC.copy}</button></div></td>
       ${cells}<td class="act"><button class="sm-rowact ${S.menu && S.menu.kind === 'row' && S.menu.key === 'k:' + k.id ? 'menu-open' : ''}" data-tmenu="row" data-key="k:${k.id}" title="Действия">${I.dots}</button></td></tr>`;
   }
   function focusEdit() {
@@ -3585,14 +3629,16 @@ const SEM = (() => {
     if (nk) {
       if (!ex) {
         b.push(`<button class="bb" data-tmenu="bmove" title="Перенести в группу (M)">${IC.move} В группу ${I.chev}</button>`, `<button class="bb" data-bact="newgroup" title="Новая группа из выделенных (G)">${IC.plus} Новая группа</button>`);
-        if (nk === 1 && S.st.keys[selKeysAll()[0]].groupId) b.push(`<button class="bb" data-bact="main" title="Сделать главным ключом группы">${I.star(false)} Главный</button>`);
+        const sks = selKeysAll().map(id => S.st.keys[id]);
+        if (sks.some(k => k.type !== 'main')) b.push(`<button class="bb" data-bact="tmain" title="Тип ключа: основной — под него делается страница">${I.star(false)} В основные</button>`);
+        if (sks.some(k => k.type === 'main')) b.push(`<button class="bb" data-bact="text" title="Тип ключа: расширяющий">В расширяющие</button>`);
         b.push(`<button class="bb" data-tmenu="btags" title="Метки (T)">${IC.tag} Метки</button>`, `<button class="bb danger" data-bact="exclude" title="В «Отсеяно» (E / Delete)">${IC.ban} Отсеять</button>`);
       } else b.push(`<button class="bb" data-bact="restore" title="Вернуть (R)">${IC.restore} Вернуть</button>`, `<button class="bb" data-tmenu="bstop" title="Добавить слова в стоп-лист команды">${IC.ban} В стоп-лист</button>`, `<button class="bb danger" data-bact="delforever">${IC.trash} Удалить навсегда</button>`);
     }
     if (ng) {
       if (nk) b.push('<span class="sep"></span>');
       if (ng >= 2) b.push(`<button class="bb" data-bact="merge">${IC.merge} Объединить</button>`);
-      b.push(`<button class="bb" data-tmenu="bsg">${IC.folder} В супергруппу ${I.chev}</button>`, `<button class="bb" data-bact="genurl" title="Сгенерировать URL из главного ключа">URL из главного</button>`);
+      b.push(`<button class="bb" data-tmenu="bsg">${IC.folder} В супергруппу ${I.chev}</button>`, `<button class="bb" data-bact="genurl" title="Сгенерировать URL из основного ключа группы">URL из основного</button>`);
       const allLocked = [...S.selG].every(id => S.st.groups[id] && S.st.groups[id].locked);
       b.push(`<button class="bb" data-bact="${allLocked ? 'unlock' : 'lock'}" title="Закреплённые группы не меняются повторной загрузкой без подтверждения (L)">${allLocked ? IC.unlock + ' Открепить' : IC.lock + ' Закрепить'}</button>`, `<button class="bb" data-tmenu="bgtags">${IC.tag} Метки</button>`, `<button class="bb danger" data-bact="delgroups">${IC.trash} Удалить</button>`);
     }
@@ -3671,6 +3717,7 @@ const SEM = (() => {
     const chk = (grp, v, l, on) => `<label class="pi"><input type="checkbox" data-fchk="${grp}" value="${esc(v)}" ${on ? 'checked' : ''}><span class="nm" style="flex:1">${esc(l)}</span></label>`;
     return `<div class="ph">Частотность · ${esc(FREQ[S.kind].label)}</div><div class="sm-pin"><input type="number" min="0" data-fnum="fmin" placeholder="от" value="${f.fmin ?? ''}"><input type="number" min="0" data-fnum="fmax" placeholder="до" value="${f.fmax ?? ''}"></div>
       <div class="ph">KD</div><div class="sm-pin"><input type="number" min="0" max="100" data-fnum="kdmin" placeholder="от" value="${f.kdmin ?? ''}"><input type="number" min="0" max="100" data-fnum="kdmax" placeholder="до" value="${f.kdmax ?? ''}"></div>
+      <div class="ph">Тип ключа</div>${pi('data-fktype=""', 'Все', { on: !f.ktype })}${pi('data-fktype="main"', 'Основные', { on: f.ktype === 'main' })}${pi('data-fktype="ext"', 'Расширяющие', { on: f.ktype === 'ext' })}
       <div class="ph">Проблемы</div>${pi('data-fprob=""', 'Не фильтровать', { on: !f.problem })}${Object.entries(PROBLEMS).map(([k, l]) => pi(`data-fprob="${k}"`, l, { on: f.problem === k, k: fmtNum(pr[k]) })).join('')}
       ${tagsK.length ? `<div class="ph">Метки ключа</div>${tagsK.map(t => chk('tags', t, t, f.tags.includes(t))).join('')}` : ''}
       ${tagsG.length ? `<div class="ph">Метки группы</div>${tagsG.map(t => chk('gtags', t, t, f.gtags.includes(t))).join('')}` : ''}
@@ -3686,14 +3733,14 @@ const SEM = (() => {
     }
     if (t === 'g') {
       const g = st.groups[id]; if (!g) return null;
-      return `<div class="ph">${esc(g.name)}</div>${pi(`data-ract="addkeys" data-id="${id}"`, 'Добавить ключи…', { icon: IC.plus })}${pi(`data-ract="reng" data-id="${id}"`, 'Переименовать', { icon: I.edit, k: 'F2' })}
-        ${pi(`data-ract="split" data-id="${id}"`, 'Разделить группу…', { icon: IC.split })}${pi(`data-ract="mergewith" data-id="${id}"`, 'Объединить с…', { icon: IC.merge })}${pi(`data-ract="genurl1" data-id="${id}"`, 'URL из главного ключа', { icon: IC.link })}
+      return `<div class="ph">${esc(g.name)}</div>${pi(`data-ract="addkeys" data-id="${id}"`, 'Добавить ключи…', { icon: IC.plus })}${pi(`data-ract="collect" data-id="${id}"`, 'Дособрать ключи в группу <span class="sm-soon">Скоро</span>', { icon: IC.spark })}${pi(`data-ract="reng" data-id="${id}"`, 'Переименовать', { icon: I.edit, k: 'F2' })}
+        ${pi(`data-ract="split" data-id="${id}"`, 'Разделить группу…', { icon: IC.split })}${pi(`data-ract="mergewith" data-id="${id}"`, 'Объединить с…', { icon: IC.merge })}${pi(`data-ract="genurl1" data-id="${id}"`, 'URL из основного ключа', { icon: IC.link })}
         ${pi(`data-ract="lock1" data-id="${id}"`, g.locked ? 'Открепить' : 'Закрепить', { icon: g.locked ? IC.unlock : IC.lock })}${pi(`data-ract="selkeys" data-id="${id}"`, 'Выделить ключи группы', { icon: IC.check })}${pi(`data-ract="movesg1" data-id="${id}"`, 'В другую супергруппу…', { icon: IC.folder })}
         <hr>${pi(`data-ract="delg1" data-id="${id}"`, 'Удалить группу…', { icon: IC.trash })}`;
     }
     const k = st.keys[id]; if (!k) return null;
     if (k.status === 'excluded') return `<div class="ph">${esc(k.text)}</div>${pi(`data-ract="restore1" data-id="${id}"`, 'Вернуть', { icon: IC.restore })}${pi(`data-ract="copy1" data-id="${id}"`, 'Скопировать', { icon: IC.copy })}<hr>${pi(`data-ract="del1" data-id="${id}"`, 'Удалить навсегда', { icon: IC.trash })}`;
-    return `<div class="ph">${esc(k.text)}</div>${pi(`data-tmenu="rowmove" data-key="k:${id}"`, 'Перенести в группу…', { icon: IC.move, k: 'M' })}${k.groupId ? pi(`data-ract="main1" data-id="${id}"`, 'Сделать главным', { icon: I.star(false) }) : ''}${pi(`data-ract="newg1" data-id="${id}"`, 'Новая группа из ключа', { icon: IC.plus })}
+    return `<div class="ph">${esc(k.text)}</div>${pi(`data-tmenu="rowmove" data-key="k:${id}"`, 'Перенести в группу…', { icon: IC.move, k: 'M' })}${pi(`data-ract="ktype1" data-id="${id}"`, k.type === 'main' ? 'Сделать расширяющим' : 'Сделать основным', { icon: I.star(k.type !== 'main') })}${pi(`data-ract="newg1" data-id="${id}"`, 'Новая группа из ключа', { icon: IC.plus })}
       ${pi(`data-ract="renk" data-id="${id}"`, 'Изменить текст', { icon: I.edit })}${pi(`data-ract="copy1" data-id="${id}"`, 'Скопировать', { icon: IC.copy })}${k.groupId ? pi(`data-ract="inbox1" data-id="${id}"`, 'Во «Входящие»', { icon: IC.move }) : ''}<hr>${pi(`data-ract="ex1" data-id="${id}"`, 'Отсеять', { icon: IC.ban, k: 'E' })}`;
   }
   function urlMenu(gid) {
@@ -3703,7 +3750,7 @@ const SEM = (() => {
     const dup = u && Object.values(S.st.groups).find(x => x.id !== gid && x.url === u);
     return `<div class="ph">URL страницы группы</div><div class="sm-pin"><input data-urlin value="${esc(val)}" placeholder="/razdel/stranica/" autocomplete="off"><button class="btn primary" data-urlsave="${gid}">Сохранить</button></div>
       <div class="sm-urlhint ${dup ? 'err' : ''}">${dup ? `Такой URL уже у группы «${esc(dup.name)}»` : 'Относительный путь от корня сайта или полный адрес'}</div>
-      ${sug !== g.url ? pi(`data-urlsug="${esc(sug)}"`, `Из главного ключа: <span style="color:var(--accent);margin-left:4px">${esc(sug)}</span>`, { icon: IC.wand }) : ''}${g.url ? pi(`data-urlclear="${gid}"`, 'Убрать URL', { icon: I.x }) : ''}`;
+      ${sug !== g.url ? pi(`data-urlsug="${esc(sug)}"`, `Из основного ключа: <span style="color:var(--accent);margin-left:4px">${esc(sug)}</span>`, { icon: IC.wand }) : ''}${g.url ? pi(`data-urlclear="${gid}"`, 'Убрать URL', { icon: I.x }) : ''}`;
   }
   function stopMenu() {
     const S = ED, words = new Map();
@@ -3716,9 +3763,9 @@ const SEM = (() => {
   function menuHtml(m) {
     const S = ED;
     switch (m.kind) {
-      case 'status': return `<div class="ph">Статус</div>${Object.entries(STATUS_L).map(([v, l]) => pi(`data-setstatus="${v}"`, `<span class="sm-st ${v}">${l}</span>`, { on: S.meta.status === v })).join('')}<div class="note">«В мониторинге» ставится автоматически после отправки в crab.</div>`;
+      case 'status': return `<div class="ph">Статус</div>${Object.entries(STATUS_L).map(([v, l]) => pi(`data-setstatus="${v}"`, `<span class="sm-st ${v}">${l}</span>`, { on: S.meta.status === v })).join('')}<div class="note">Добавление в crab статус не меняет — отметка «в crab» видна в шапке.</div>`;
       case 'more': return `${pi('data-ract="meta"', 'Название, идея и команда…', { icon: I.edit })}${pi('data-ract="stoplist"', 'Стоп-лист команды…', { icon: IC.ban })}${pi('data-drawer="merge"', 'Кандидаты на объединение групп', { icon: IC.merge })}${pi('data-drawer="find"', 'Найти и применить', { icon: IC.wand, k: 'F' })}
-        ${pi('data-ract="addkeysinbox"', 'Добавить ключи во «Входящие»…', { icon: IC.plus })}${pi('data-ract="addsg"', 'Новая супергруппа', { icon: IC.folder })}<hr>${pi('data-ract="extend"', 'Расширить семантику <span class="sm-soon">Скоро</span>', { icon: IC.spark })}${pi('data-dl-tpl="xlsx"', 'Скачать пустой шаблон', { icon: I.dl })}${pi('data-shortcuts', 'Горячие клавиши', { icon: IC.kbd, k: '?' })}
+        ${pi('data-ract="addkeysinbox"', 'Добавить ключи во «Входящие»…', { icon: IC.plus })}${pi('data-ract="addsg"', 'Новая супергруппа', { icon: IC.folder })}<hr>${pi('data-ract="freq"', 'Обновить частотность <span class="sm-soon">Скоро</span>', { icon: IC.restore })}${pi('data-ract="extend"', 'Расширить семантику сайта <span class="sm-soon">Скоро</span>', { icon: IC.spark })}${pi('data-dl-tpl="xlsx"', 'Скачать пустой шаблон', { icon: I.dl })}${pi('data-shortcuts', 'Горячие клавиши', { icon: IC.kbd, k: '?' })}
         <hr>${pi('data-ract="archive"', S.meta.archived ? 'Вернуть из архива' : 'В архив', { icon: IC.folder })}`;
       case 'cols': return `<div class="ph">Колонки</div>${EDCOLS.map(c => `<label class="pi"><input type="checkbox" data-colsem="${c.k}" ${S.hidden.has(c.k) ? '' : 'checked'}><span class="nm" style="flex:1">${esc(c.l)}</span></label>`).join('')}<div class="note">Флажок и название всегда видны.</div>`;
       case 'row': return rowMenu(m.key);
@@ -3742,7 +3789,7 @@ const SEM = (() => {
     S.undo.push(entry); if (!o.redo) S.redo = [];
     if (o.keepSel !== true) { S.selK.clear(); S.selG.clear(); }
     S.saved = Date.now(); S.mc = null; invalidate();
-    SemAPI.commit(S.id, { label: c.label, ops: c.ops, by: o.by }).then(v => { entry.n = v.n; if (ED === S) { S.versions.push(v); refreshCrab(); renderHeadOnly(); if (S.drawer === 'versions') renderDrawer(); } });
+    SemAPI.commit(S.id, { label: c.label, ops: c.ops, by: o.by }).then(v => { entry.n = v.n; if (ED === S) { S.versions.push(v); renderHeadOnly(); if (S.drawer === 'versions') renderDrawer(); } });
     renderEd(); smToast(esc(c.label), { undo: true });
     setTimeout(() => { if (ED === S) renderHeadOnly(); }, 4200);
     return c;
@@ -3753,13 +3800,12 @@ const SEM = (() => {
     try { await SemAPI.undoLast(S.id, e.n); } catch (err) { smToast(esc(err.message), { warn: true }); S.undo = []; renderHeadOnly(); return; }
     if (ED !== S) return;
     S.undo.pop(); applyOps(S.st, e.inv); S.versions = S.versions.filter(v => v.n !== e.n); S.redo.push({ label: e.label, ops: e.ops });
-    S.selK.clear(); S.selG.clear(); S.mc = null; invalidate(); refreshCrab(); renderEd(); smToast(`Отменено: ${esc(e.label)}`, { redo: true });
+    S.selK.clear(); S.selG.clear(); S.mc = null; invalidate(); renderEd(); smToast(`Отменено: ${esc(e.label)}`, { redo: true });
   }
   function redo() { const S = ED; if (!S || !S.redo.length) return; const r = S.redo.pop(); run({ label: r.label, ops: r.ops }, { redo: true }); }
-  function refreshCrab() { const S = ED; if (!S) return; SemAPI.crab(S.id).then(c => { if (ED === S) { S.crab = c; renderHeadOnly(); } }); }
   function renderHeadOnly() { if (!ED || !edRoot) return; const h = edRoot.querySelector('[data-p="head"]'); if (!h) return; h.innerHTML = headHtml(); const inp = h.querySelector('[data-editin]'); if (inp && document.activeElement !== inp) { inp.focus(); inp.select(); } }
   function renderSubOnly() { if (!ED || !edRoot) return; const h = edRoot.querySelector('[data-p="sub"]'); if (h) h.innerHTML = subHtml(); }
-  function setMeta(patch, msg) { const S = ED; SemAPI.updateMeta(S.id, patch).then(meta => { if (ED !== S) return; S.meta = meta; invalidate(); refreshCrab(); renderEd({ keepRows: true }); if (msg) smToast(esc(msg)); }); }
+  function setMeta(patch, msg) { const S = ED; SemAPI.updateMeta(S.id, patch).then(meta => { if (ED !== S) return; S.meta = meta; invalidate(); renderEd({ keepRows: true }); if (msg) smToast(esc(msg)); }); }
   function selChanged() {
     if (!ED) return;
     if (ED.view === 'struct' && ED.tab === 'all') renderBody(); else { renderWindow(true); const th = edRoot.querySelector('[data-scroll] thead'); if (th) { th.innerHTML = theadHtml(edCols()); th.querySelectorAll('[data-ind]').forEach(x => x.indeterminate = true); } }
@@ -3808,7 +3854,7 @@ const SEM = (() => {
   function unfilter(k) {
     const f = ED.f;
     if (k === 'all') { ED.f = blankF(); return; }
-    if (k === 'freq') { f.fmin = f.fmax = null; } else if (k === 'kd') { f.kdmin = f.kdmax = null; } else if (k === 'problem') f.problem = ''; else f[k] = [];
+    if (k === 'freq') { f.fmin = f.fmax = null; } else if (k === 'kd') { f.kdmin = f.kdmax = null; } else if (k === 'problem') f.problem = ''; else if (k === 'ktype') f.ktype = ''; else f[k] = [];
   }
   const focusQ = () => { const i = edRoot && edRoot.querySelector('[data-edq]'); if (i) i.focus(); };
   const scrollTop0 = () => { const sc = edRoot && edRoot.querySelector('[data-scroll]'); if (sc) sc.scrollTop = 0; };
@@ -3821,7 +3867,6 @@ const SEM = (() => {
     if (a === 'import') return openImport({ semId: ED.id });
     if (a === 'export') return openExport({});
     if (a === 'attach') return openAttach(ED.id);
-    if (a === 'crab') return openCrab();
   }
 
   function edClick(e) {
@@ -3857,6 +3902,7 @@ const SEM = (() => {
     if (c('[data-meta]')) return openMeta();
     const sst = c('[data-setstatus]'); if (sst) { closeMenu(); return setMeta({ status: sst.dataset.setstatus }, `Статус: ${STATUS_L[sst.dataset.setstatus]}`); }
     if (c('[data-edname]')) { S.edit = { e: 'name', val: S.meta.name }; return renderHeadOnly(); }
+    const kt = c('[data-ktype]'); if (kt) { e.stopPropagation(); const k = S.st.keys[kt.dataset.ktype]; if (k) run(st => cmdSetType(st, [k.id], k.type === 'main' ? 'ext' : 'main'), { keepSel: true }); return; }
     const cp = c('[data-copy]'); if (cp) { e.stopPropagation(); const k = S.st.keys[cp.dataset.copy]; if (k) copyText(k.text); cp.classList.add('ok'); setTimeout(() => cp.classList.remove('ok'), 1200); return; }
     const ak = c('[data-addkeys]'); if (ak) return openAddKeys(ak.dataset.addkeys || null);
     if (c('[data-addsg]')) return addSgPrompt();
@@ -3866,6 +3912,7 @@ const SEM = (() => {
     const ra = c('[data-ract]'); if (ra) return rowAct(ra.dataset.ract, ra.dataset.id);
     const ba = c('[data-bact]'); if (ba) return bulkAct(ba.dataset.bact);
     const fp = c('[data-fprob]'); if (fp) { S.f.problem = fp.dataset.fprob; refreshRows(); renderSubOnly(); return renderMenu(); }
+    const ft = c('[data-fktype]'); if (ft) { S.f.ktype = ft.dataset.fktype; refreshRows(); renderSubOnly(); return renderMenu(); }
     const us = c('[data-urlsave]'); if (us) { const inp = $('#tpop [data-urlin]'); return saveUrl(us.dataset.urlsave, inp ? inp.value : ''); }
     const ug = c('[data-urlsug]'); if (ug) return saveUrl(S.menu.key, ug.dataset.urlsug);
     const uc = c('[data-urlclear]'); if (uc) return saveUrl(uc.dataset.urlclear, '');
@@ -3970,13 +4017,14 @@ const SEM = (() => {
     const S = ED, ks = selKeysAll(), gs = [...S.selG].filter(id => S.st.groups[id]); closeMenu();
     switch (a) {
       case 'newgroup': return newGroupFrom(ks);
-      case 'main': return run(st => cmdSetMain(st, ks[0]));
+      case 'tmain': return run(st => cmdSetType(st, ks, 'main'), { keepSel: true });
+      case 'text': return run(st => cmdSetType(st, ks, 'ext'), { keepSel: true });
       case 'exclude': return run(st => cmdExclude(st, ks, 'Удалено вручную'));
       case 'restore': return run(st => cmdRestore(st, ks));
       case 'delforever': return confirmBox({ title: `Удалить навсегда ${nw(ks.length, 'key')}?`, text: 'Ключи исчезнут из семантики и из «Отсеяно». Сразу после удаления это можно отменить (⌘Z), позже — откатом версии.', ok: 'Удалить навсегда', danger: true, onOk: () => run(st => cmdDeleteKeys(st, ks)) });
       case 'merge': return openMerge(gs);
       case 'genurl': { const withUrl = gs.filter(id => S.st.groups[id].url).length; if (!withUrl) return run((st, ix) => cmdGenUrls(st, ix, gs, true), { keepSel: true });
-        return confirmBox({ title: 'URL из главного ключа', text: `У ${withUrl} из ${nw(gs.length, 'groupG')} уже есть URL. Перезаписать их?`, ok: 'Перезаписать все', alt: 'Только пустые', onOk: () => run((st, ix) => cmdGenUrls(st, ix, gs, false), { keepSel: true }), onAlt: () => run((st, ix) => cmdGenUrls(st, ix, gs, true), { keepSel: true, empty: 'У всех выделенных групп уже есть URL' }) }); }
+        return confirmBox({ title: 'URL из основного ключа', text: `У ${withUrl} из ${nw(gs.length, 'groupG')} уже есть URL. Перезаписать их?`, ok: 'Перезаписать все', alt: 'Только пустые', onOk: () => run((st, ix) => cmdGenUrls(st, ix, gs, false), { keepSel: true }), onAlt: () => run((st, ix) => cmdGenUrls(st, ix, gs, true), { keepSel: true, empty: 'У всех выделенных групп уже есть URL' }) }); }
       case 'lock': return run(st => cmdLock(st, gs, true), { keepSel: true });
       case 'unlock': return run(st => cmdLock(st, gs, false), { keepSel: true });
       case 'delgroups': return openDeleteGroups(gs);
@@ -4004,7 +4052,7 @@ const SEM = (() => {
       case 'restore1': return run(st => cmdRestore(st, [id]));
       case 'copy1': return copyText(S.st.keys[id].text);
       case 'del1': return confirmBox({ title: 'Удалить ключ навсегда?', text: `${q(S.st.keys[id].text)} исчезнет из семантики. Отменить можно сразу после удаления (⌘Z).`, ok: 'Удалить', danger: true, onOk: () => run(st => cmdDeleteKeys(st, [id])) });
-      case 'main1': return run(st => cmdSetMain(st, id));
+      case 'ktype1': return run(st => cmdSetType(st, [id], S.st.keys[id].type === 'main' ? 'ext' : 'main'));
       case 'newg1': return newGroupFrom([id]);
       case 'renk': return startEdit('k', id);
       case 'inbox1': return run(st => cmdMoveKeys(st, [id], null));
@@ -4012,7 +4060,7 @@ const SEM = (() => {
       case 'meta': return openMeta();
       case 'stoplist': return openStopList();
       case 'addkeysinbox': return openAddKeys(null);
-      case 'extend': return openSoon('extend');
+      case 'extend': case 'freq': case 'collect': return openSoon(a);
       case 'archive': return setMeta({ archived: !S.meta.archived }, S.meta.archived ? 'Семантика возвращена из архива' : 'Семантика перенесена в архив');
     }
   }
@@ -4111,7 +4159,7 @@ const SEM = (() => {
   }
   function versionsHtml() {
     const S = ED, cur = S.versions[S.versions.length - 1].n, crabAt = {};
-    for (const [sk, r] of Object.entries(S.meta.crab || {})) (crabAt[r.version] = crabAt[r.version] || []).push(sk);
+    for (const r of S.meta.crab || []) (crabAt[r.version] = crabAt[r.version] || []).push(r);
     if (S.cmp) return `<div class="sm-cmp"><span class="link" data-cmpclose>← К ленте</span><span>Изменения v${S.cmp.a} → v${S.cmp.b}</span><span class="sm-chips">${statChips(statsOf(compileOps(S.cmp.items)))}</span></div><div class="sm-db" style="padding:12px 16px">${diffListHtml(S.cmp.items, { all: S.cmp.all })}</div>
       <div class="sm-df">${S.cmp.b === cur && S.cmp.a < cur ? `<button class="btn" data-vroll="${S.cmp.a}">Откатить к v${S.cmp.a}</button>` : ''}<span style="color:var(--muted);font-size:12px">Откат создаёт новую версию — история не теряется.</span></div>`;
     const opts = sel => S.versions.slice().reverse().map(v => `<option value="${v.n}" ${v.n === sel ? 'selected' : ''}>v${v.n}</option>`).join('');
@@ -4120,7 +4168,7 @@ const SEM = (() => {
       const dl = dayLabel(v.at); if (dl !== day) { out += `<div class="sm-day">${esc(dl)}</div>`; day = dl; }
       const who = v.by.type === 'import' ? `<span class="sm-av import" title="Загрузка файла">⇪</span>${esc(v.by.name)} · импорт` : `<span class="sm-av user">${esc((v.by.name || '?')[0])}</span>${esc(v.by.name)}`;
       out += `<div class="sm-v ${v.n === cur ? 'cur' : ''}"><span class="n">v${v.n}</span><div class="l">${esc(v.label)}</div>
-        <div class="w"><span class="who">${who}</span><span>· ${hm(v.at)}</span>${(crabAt[v.n] || []).map(sk => `<span class="sm-crabmark" title="Эта версия отправлена в crab">${IC.crab} ${esc(sliceLabel(sk))}</span>`).join('')}<span class="sm-chips">${statChips(v.stats)}</span></div>
+        <div class="w"><span class="who">${who}</span><span>· ${hm(v.at)}</span>${(crabAt[v.n] || []).map(r => `<span class="sm-crabmark" title="${esc(crabTip([r]))}">${IC.crab} ${esc(r.slice.split(':')[1])} · ${esc((projectById(r.projectId) || {}).name || '#' + r.projectId)}</span>`).join('')}<span class="sm-chips">${statChips(v.stats)}</span></div>
         ${v.n !== cur ? `<div class="acts"><button class="btn" data-vcmp="${v.n}">Сравнить с текущей</button><button class="btn" data-vroll="${v.n}">Откатить к v${v.n}</button></div>` : ''}</div>`;
     }
     return `<div class="sm-cmp">Сравнить <select data-cmpa>${opts(Math.max(1, cur - 1))}</select> → <select data-cmpb>${opts(cur)}</select><button class="btn" data-cmpgo style="height:28px">Показать</button></div><div class="sm-db">${out}</div>
@@ -4209,7 +4257,7 @@ const SEM = (() => {
     return `<div class="sm-db">${c.length ? c.map(x => { const a = S.st.groups[x.a], b = S.st.groups[x.b]; return `<div class="sm-hint"><div class="t"><q>${esc(a.name)}</q> и <q>${esc(b.name)}</q></div>
         <div class="m">${esc(sliceLabel(sliceOf(a)))} · общие слова: ${x.words.slice(0, 5).map(esc).join(', ')} · ${fmtNum((S.ix.kByG.get(a.id) || []).length)} + ${nw((S.ix.kByG.get(b.id) || []).length, 'key')} · сходство ${Math.round(x.j * 100)}%</div>
         <div class="a"><button class="btn" data-mcmerge="${a.id},${b.id}">${IC.merge} Объединить…</button><button class="btn" data-mcshow="${a.id}">Показать</button><button class="btn" data-mchide="${a.id},${b.id}">Скрыть</button></div></div>`; }).join('')
-      : '<div class="sm-empty" style="padding:40px 16px"><b>Похожих групп не найдено</b>Сравниваются группы одного среза по словам названия и главных ключей.</div>'}</div>
+      : '<div class="sm-empty" style="padding:40px 16px"><b>Похожих групп не найдено</b>Сравниваются группы одного среза по словам названия и основных ключей.</div>'}</div>
       <div class="sm-df"><span style="color:var(--muted);font-size:12px;line-height:1.45">Подсказка по словам, без ИИ. Решение об объединении — всегда за вами.</span></div>`;
   }
 
@@ -4227,7 +4275,7 @@ const SEM = (() => {
   ];
   const DSECF = Object.fromEntries(DSEC.map(([id, , f]) => [id, f]));
   function dItem(it) {
-    const Q = s => `<q>${esc(s)}</q>`, F = { f: 'частотность', kd: 'KD', source: 'источник', tags: 'метки' };
+    const Q = s => `<q>${esc(s)}</q>`, F = { type: 'тип', f: 'частотность', kd: 'KD', source: 'источник', tags: 'метки' };
     switch (it.ent + ':' + it.type) {
       case 'meta:kinds': return ['ed', '✎', `Виды частотности: ${it.from.map(x => FREQ[x].short).join(', ') || '—'} → ${it.to.map(x => FREQ[x].short).join(', ')}`];
       case 'sg:add': return ['add', '+', `Супергруппа ${Q(it.name)}`];
@@ -4239,7 +4287,6 @@ const SEM = (() => {
       case 'g:move': return ['mv', '↔', `Группа ${Q(it.name)}`, `${esc(it.from || 'Без супергруппы')} → ${esc(it.to || 'Без супергруппы')}`];
       case 'g:url': return ['ed', '✎', `URL группы ${Q(it.name)}`, `${esc(it.from || 'нет')} → ${esc(it.to || 'нет')}`];
       case 'g:tags': return ['ed', '✎', `Метки группы ${Q(it.name)}`, `${esc(it.from.join(', ') || '—')} → ${esc(it.to.join(', ') || '—')}`];
-      case 'g:main': return ['ed', '★', `Главный ключ группы ${Q(it.name)}`, it.to ? esc(it.to) : 'по частотности'];
       case 'g:lock': return ['ed', '✎', `Группа ${Q(it.name)} ${it.to ? 'закреплена' : 'откреплена'}`];
       case 'k:add': return ['add', '+', Q(it.text), `→ ${esc(it.to || '«Входящие»')}`];
       case 'k:addx': return ['ex', '⊘', Q(it.text), `сразу в «Отсеяно»${it.reason ? ': ' + esc(it.reason) : ''}`];
@@ -4283,7 +4330,7 @@ const SEM = (() => {
   const opt = (name, v, cur, title, text) => `<label class="sm-opt ${v === cur ? 'on' : ''}"><input type="radio" name="${name}" value="${v}" data-r="${name}" ${v === cur ? 'checked' : ''}><div><b>${title}</b><span>${text}</span></div></label>`;
   const selOpts = (pairs, cur) => pairs.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('');
   const TEAM_OPTS = TEAMS.filter(t => t !== 'Все команды').map(t => [t, t]);
-  const GEO_OPTS = Object.entries(GEO).map(([c, n]) => [c, `${c} — ${n}`]), ENG_OPTS = Object.values(ENG).map(e => [e.id, e.label]);
+  const GEO_OPTS = LOCS.map(l => [l, `${l} — ${locName(l)}`]), locOpts = cur => !cur || LOCS.includes(cur) ? GEO_OPTS : [[cur, `${cur} — ${locName(cur)}`], ...GEO_OPTS], ENG_OPTS = Object.values(ENG).map(e => [e.id, e.label]);
   const dangerBtn = 'style="background:var(--red);border-color:var(--red)"';
   {
     const el = smodal();
@@ -4308,7 +4355,9 @@ const SEM = (() => {
   }
   const SOON = {
     agent: ['Сбор семантики агентом', 'Агент соберёт ключи по темообразующим словам, идее и гео через MCP-серверы (Ahrefs, Google Keyword Planner, Wordstat), отсеет лишнее и разложит по группам на основе выдачи.', 'Появится во второй итерации модуля. Сейчас семантику можно загрузить файлом по шаблону.'],
-    extend: ['Расширение семантики проекта', 'Агент найдёт новые ключи для существующего проекта и предложит добавить их в текущие группы или в новые.', 'Появится в третьей итерации модуля.'],
+    extend: ['Расширение семантики сайта', 'Для работающего сайта — и бурж, и рунет. Берём запросы из Google Search Console, по которым сайт уже показывается, добавляем недостающие в семантику, запускаем оптимизатор и обновляем контент страниц под расширенные группы.', 'Появится в третьей итерации модуля.'],
+    freq: ['Обновить частотность', 'Подтянет свежую частотность ключей из Ahrefs или crab — без повторной загрузки файла. Прежние значения останутся в истории версий.', 'Появится в следующих итерациях. Сейчас частотность обновляется повторной загрузкой файла с новыми значениями.'],
+    collect: ['Дособрать ключи в группу', 'Подберёт новые ключи для группы по её основным ключам из Ahrefs и Google Search Console и положит их во «Входящие» на проверку.', 'Появится в следующих итерациях. Сейчас ключи можно добавить вручную: «Добавить ключи…» в меню группы.'],
   };
   function openSoon(k) { const [t, a, b] = SOON[k]; openModal({ w: 'w1', html: () => mh(`${esc(t)} <span class="sm-soon" style="margin-left:6px;vertical-align:2px">Скоро</span>`) + `<div class="sm-mb"><p style="margin:0 0 8px;line-height:1.55">${esc(a)}</p><p style="margin:0;color:var(--muted);line-height:1.55">${esc(b)}</p></div>` + mf('<button class="btn primary" data-mclose autofocus>Понятно</button>') }); }
   function openShortcuts() {
@@ -4346,7 +4395,7 @@ const SEM = (() => {
   }
   function openImport(o) {
     const S = o.semId && ED && ED.id === o.semId ? ED : null;
-    let dom = ['google', 'CZ']; if (S) { const top = [...indexOf(S.st).slices.entries()].sort((a, b) => b[1] - a[1])[0]; if (top) dom = top[0].split(':'); }
+    let dom = ['google', 'cs-CZ']; if (S) { const top = [...indexOf(S.st).slices.entries()].sort((a, b) => b[1] - a[1])[0]; if (top) dom = top[0].split(':'); }
     const M = { o, S, step: 'file', src: null, err: '', paste: false, pasteText: '', name: '', idea: '', team: S ? S.meta.team : defTeam(), engine: dom[0], geo: dom[1], projectId: o.projectId || null, mode: 'update', mixed: 'split', stopExclude: false, map: null, auto: null, sig: null, remember: true, mapShown: false, usedSaved: false, imp: null, open: new Set() };
     M.def = { w: 'w2', sticky: true, html: () => importHtml(M), click: (e, c) => importClick(M, e, c), change: e => importChange(M, e), input: e => importInput(M, e), file: f => loadFile(M, f) };
     openModal(M.def);
@@ -4366,7 +4415,7 @@ const SEM = (() => {
         <div class="sm-field"><label>Идея <span style="color:var(--muted);font-weight:400">· необязательно</span></label><textarea class="sm-ctl" data-f="idea" rows="2" placeholder="Под что собрана семантика">${esc(M.idea)}</textarea></div>
         <div class="sm-row2"><div class="sm-field"><label>Команда</label><select class="sm-ctl" data-f="team">${selOpts(TEAM_OPTS, M.team)}</select></div>
         <div class="sm-field"><label>Проект <span style="color:var(--muted);font-weight:400">· необязательно</span></label><select class="sm-ctl" data-f="projectId"><option value="">— не привязывать —</option>${[...new Set([...(M.projectId ? [projectById(M.projectId)] : []), ...PROJECTS.slice(0, 40)])].filter(Boolean).map(p => `<option value="${p.id}" ${p.id === M.projectId ? 'selected' : ''}>${esc(p.name)} · #${p.id}</option>`).join('')}</select></div></div>`;
-    const defs = `<div class="sm-row2"><div class="sm-field"><label>ПС по умолчанию</label><select class="sm-ctl" data-f="engine">${selOpts(ENG_OPTS, M.engine)}</select></div><div class="sm-field"><label>Гео по умолчанию</label><select class="sm-ctl" data-f="geo">${selOpts(GEO_OPTS, M.geo)}</select></div></div><div class="hint" style="margin-top:-8px;color:var(--muted);font-size:11.5px">Подставляются, если в строке не заполнены колонки «ПС» или «Гео».</div>`;
+    const defs = `<div class="sm-row2"><div class="sm-field"><label>ПС по умолчанию</label><select class="sm-ctl" data-f="engine">${selOpts(ENG_OPTS, M.engine)}</select></div><div class="sm-field"><label>Язык-гео по умолчанию</label><select class="sm-ctl" data-f="geo">${selOpts(locOpts(M.geo), M.geo)}</select></div></div><div class="hint" style="margin-top:-8px;color:var(--muted);font-size:11.5px">Подставляются, если в строке не заполнены колонки «ПС» или «Язык-гео».</div>`;
     return head + `<div class="sm-mb">${card}${links}${paste}${M.err ? `<div class="sm-note warn" style="margin-top:12px">${esc(M.err)}</div>` : ''}${fields}${defs}</div>` + mf(`<button class="btn" data-mclose>Отмена</button><button class="btn primary" data-next ${src ? '' : 'disabled'}>Далее</button>`, `Колонки шаблона: ${TEMPLATE.slice(0, 7).map(c => c.title).join(' · ')} · …`);
   }
   function mapStepHtml(M) {
@@ -4417,7 +4466,7 @@ const SEM = (() => {
     const tp = c('[data-tpl]'); if (tp) return downloadTemplate(tp.dataset.tpl);
     if (c('[data-pastetoggle]')) { M.paste = !M.paste; return renderModal(); }
     if (c('[data-pasteparse]')) { const tbl = tableOf(parseDelimited(M.pasteText)); if (!tbl || !tbl.body.length) { M.err = 'Не нашли строк с данными. Скопируйте диапазон вместе со строкой заголовков.'; return renderModal(); } M.src = Object.assign(tbl, { file: 'Вставка из буфера', info: {} }); M.err = ''; return renderModal(); }
-    if (c('[data-demo]')) { M.src = demoFile(); if (!M.name) M.name = 'Online casino DE'; M.engine = 'google'; M.geo = 'DE'; M.err = ''; return renderModal(); }
+    if (c('[data-demo]')) { M.src = demoFile(); if (!M.name) M.name = 'Online casino DE'; M.engine = 'google'; M.geo = 'de-DE'; M.err = ''; return renderModal(); }
     if (c('[data-demoupd]')) { const S = M.S; M.src = demoUpdateFile(S.st, S.meta, S.versions[S.versions.length - 1].n); M.err = ''; return renderModal(); }
     if (c('[data-fileclear]')) { M.src = null; M.imp = null; M.step = 'file'; return renderModal(); }
     if (c('[data-next]')) return importNext(M);
@@ -4511,36 +4560,36 @@ const SEM = (() => {
       change: e => { const d = e.target.dataset; if (d.r === 'scope') M.scope = e.target.value; if (d.sliceEx != null) M.slice = e.target.value; if (d.exx != null) M.excluded = e.target.checked; renderModal(); } });
   }
 
-  /* --- отправка в crab --- */
-  async function openCrab() {
-    const S = ED, c = await SemAPI.crab(S.id), mons = await SemAPI.crabMonitorings(), crab = S.meta.crab || {}, ix = indexOf(S.st);
-    const slices = [...new Set([...[...ix.slices.keys()].filter(sk => Object.values(S.st.groups).some(g => sliceOf(g) === sk)), ...Object.keys(crab)])].sort();
-    if (!slices.length) return smToast('В семантике пока нет групп — отправлять в crab нечего', { warn: true });
-    const rows = [];
-    for (const sk of slices) {
-      const rec = crab[sk], cur = filterSlice(S.st, sk), status = c.slices[sk] || 'none';
-      const r = { sk, rec, status, on: status !== 'synced', target: rec ? String(rec.monitoringId) : 'new', name: rec ? rec.name : `${S.meta.name} · ${sliceLabel(sk)}`, device: rec ? rec.device : 'desktop', depth: rec ? rec.depth : 30, schedule: rec ? rec.schedule : 'daily', open: false, g: Object.keys(cur.groups).length, k: Object.keys(cur.keys).length, nourl: Object.values(cur.groups).filter(g => !g.url).length, items: null };
-      if (rec) r.items = diffStates(filterSlice(await SemAPI.stateAt(S.id, rec.version), sk), cur);
-      rows.push(r);
-    }
+  /* --- добавление в crab из проекта: разово, в мониторинг этого проекта --- */
+  async function openProjCrab(pid, semId) {
+    const p = projectById(pid), data = await SemAPI.get(semId), mons = await SemAPI.crabMonitorings(pid); if (!data) return;
+    const meta = data.meta, st = data.state, ix = indexOf(st), ver = data.versions[data.versions.length - 1].n, done0 = crabRecs(meta, pid);
+    const slices = [...new Set(Object.values(st.groups).map(sliceOf))].sort();
+    if (!slices.length) return smToast('В семантике пока нет групп — добавлять в crab нечего', { warn: true });
+    const host = p && !p.svc && p.domains.length ? p.domains[0].host : p ? p.name : '#' + pid, monName = sk => `${host} · ${(ENG[sk.split(':')[0]] || {}).label} ${sk.split(':')[1]}`;
+    const rows = slices.map(sk => {
+      const rec = done0.find(r => r.slice === sk), cur = filterSlice(st, sk), own = mons.filter(m => m.slice === sk), ks = Object.values(cur.keys);
+      return { sk, rec, own, on: !rec, target: own[0] ? String(own[0].id) : 'new', name: monName(sk), device: 'desktop', depth: 30, schedule: 'daily', g: Object.keys(cur.groups).length, k: ks.length, main: ks.filter(k => k.type === 'main').length, nourl: Object.values(cur.groups).filter(g => !g.url).length };
+    });
     const inbox = ix.inbox.length;
     const send = () => {
-      const sel = rows.filter(r => r.on).map(r => ({ slice: r.sk, monitoringId: r.target === 'new' ? null : +r.target, name: r.target === 'new' ? norm(r.name) || `${S.meta.name} · ${sliceLabel(r.sk)}` : (mons.find(m => m.id === +r.target) || {}).name || r.name, device: r.device, depth: r.depth, schedule: r.schedule }));
-      SemAPI.sendToCrab(S.id, sel).then(meta => { closeModal(); if (ED !== S) return; S.meta = meta; invalidate(); refreshCrab(); renderEd({ keepRows: true }); smToast(`Отправлено в crab: ${sel.map(r => esc(sliceLabel(r.slice))).join(', ')}`); });
+      const sel = rows.filter(r => r.on && !r.rec).map(r => ({ slice: r.sk, monitoringId: r.target === 'new' ? null : +r.target, name: r.target === 'new' ? norm(r.name) || monName(r.sk) : r.own.find(m => String(m.id) === r.target).name, device: r.device, depth: r.depth, schedule: r.schedule, keys: r.k }));
+      SemAPI.addToCrab(semId, pid, sel).then(m2 => { closeModal(); invalidate(); if (ED && ED.id === semId) { ED.meta = m2; renderHeadOnly(); } refreshProjBar(pid); smToast(`Добавлено в crab: ${sel.map(r => `${esc(r.slice.split(':')[1])} → ${esc(r.name)}`).join(', ')}`); });
     };
-    openModal({ w: 'w3', html: () => { const on = rows.filter(r => r.on).length; return mh(`${IC.crab} Отправить в crab`, `${esc(S.meta.name)} · v${S.versions[S.versions.length - 1].n}`) + `<div class="sm-mb">
-        <div class="sm-note">В crab уходят супергруппы, группы и активные ключи выбранных срезов — по одному мониторингу на срез. ${inbox ? `Ключи из «Входящих» (${fmtNum(inbox)}) и отсеянные не отправляются.` : 'Отсеянные ключи не отправляются.'}</div>
-        <table class="sm-crabt"><thead><tr><th></th><th>Срез</th><th>Что отправим</th><th style="width:250px">Мониторинг в crab</th><th>Устройство</th><th>Глубина</th><th>Расписание</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.on ? '' : 'off'}">
+    openModal({ w: 'w3', html: () => { const left = rows.filter(r => !r.rec).length, on = rows.filter(r => r.on && !r.rec).length; return mh(`${IC.crab} Добавить в crab`, `${esc(meta.name)} · v${ver} → проект ${esc(p ? p.name : '#' + pid)}`) + `<div class="sm-mb">
+        <div class="sm-note">Ключи добавятся в мониторинг этого проекта <b>разово</b>: супергруппы, группы и активные ключи выбранных срезов на версию v${ver}. ${inbox ? `«Входящие» (${fmtNum(inbox)}) и отсеянные не добавляются.` : 'Отсеянные ключи не добавляются.'} Правки семантики после этого в crab сами не уходят. В семантике останется отметка «добавлено в crab: проект, версия, дата».</div>
+        <table class="sm-crabt"><thead><tr><th></th><th>Срез</th><th>Что добавим</th><th style="width:250px">Мониторинг проекта в crab</th><th>Устройство</th><th>Глубина</th><th>Расписание</th></tr></thead><tbody>${rows.map((r, i) => r.rec ? `<tr class="off">
+          <td style="width:28px"><input type="checkbox" checked disabled></td><td>${sliceHtml(r.sk)}</td>
+          <td colspan="5" style="color:var(--text-2)">Добавлено в crab · v${r.rec.version} · ${esc(fmtDate(r.rec.at.slice(0, 10)))}${r.rec.by ? ' · ' + esc(r.rec.by) : ''} → ${esc(r.rec.monitoring || '')}</td></tr>` : `<tr class="${r.on ? '' : 'off'}">
           <td style="width:28px"><input type="checkbox" data-con="${i}" ${r.on ? 'checked' : ''}></td>
-          <td>${sliceHtml(r.sk)}<div style="margin-top:6px;font-size:11.5px;color:var(--muted);white-space:nowrap">${r.status === 'none' ? 'Не отправлялась' : r.status === 'synced' ? `Синхронизирована · v${r.rec.version}` : `Есть изменения после v${r.rec.version}`}</div></td>
-          <td><div class="dif">${r.rec ? (r.items.length ? `<span class="sm-chips">${statChips(statsOf(compileOps(r.items)))}</span><span class="link" data-copen="${i}" style="font-size:12px">${r.open ? 'Скрыть' : 'Что изменится'}</span>` : '<span style="color:var(--muted)">Без изменений</span>') : `<span>${nw(r.g, 'group')} · ${nw(r.k, 'key')}</span>`}${r.nourl ? `<span style="color:#b45309;font-size:11.5px">${nw(r.nourl, 'group')} без URL</span>` : ''}</div></td>
-          <td><select data-ctarget="${i}"><option value="new" ${r.target === 'new' ? 'selected' : ''}>+ Новый мониторинг</option>${mons.filter(m => m.slice === r.sk || (r.rec && m.id === r.rec.monitoringId)).map(m => `<option value="${m.id}" ${String(m.id) === r.target ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>${r.target === 'new' ? `<input class="sm-ctl" data-cname="${i}" value="${esc(r.name)}" style="margin-top:6px;height:30px;font-size:12px">` : ''}</td>
-          <td><div class="seg">${Object.entries(DEVICES).map(([v, l]) => `<button class="${r.device === v ? 'on' : ''}" data-cdev="${i}:${v}">${l}</button>`).join('')}</div></td>
+          <td>${sliceHtml(r.sk)}</td>
+          <td><div class="dif"><span>${nw(r.g, 'group')} · ${nw(r.k, 'key')}</span><span style="color:var(--muted);font-size:11.5px">из них основных: ${fmtNum(r.main)}</span>${r.nourl ? `<span style="color:#b45309;font-size:11.5px">${nw(r.nourl, 'group')} без URL</span>` : ''}</div></td>
+          <td><select data-ctarget="${i}">${r.own.map(m => `<option value="${m.id}" ${String(m.id) === r.target ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}<option value="new" ${r.target === 'new' ? 'selected' : ''}>+ Новый мониторинг проекта</option></select>${r.target === 'new' ? `<input class="sm-ctl" data-cname="${i}" value="${esc(r.name)}" style="margin-top:6px;height:30px;font-size:12px">` : ''}</td>
+          ${r.target === 'new' ? `<td><div class="seg">${Object.entries(DEVICES).map(([v, l]) => `<button class="${r.device === v ? 'on' : ''}" data-cdev="${i}:${v}">${l}</button>`).join('')}</div></td>
           <td><select data-cdepth="${i}">${DEPTHS.map(d => `<option value="${d}" ${d === r.depth ? 'selected' : ''}>ТОП-${d}</option>`).join('')}</select></td>
-          <td><select data-csched="${i}">${selOpts(Object.entries(SCHEDULES), r.schedule)}</select></td></tr>
-          ${r.open && r.items ? `<tr><td></td><td colspan="6" style="padding-top:0">${diffListHtml(r.items, { max: 60 })}</td></tr>` : ''}`).join('')}</tbody></table></div>`
-        + mf(`<button class="btn" data-mclose>Отмена</button><button class="btn primary" data-csend ${on ? '' : 'disabled'}>Отправить в crab${on ? ` · ${on} ${pl(on, ['срез', 'среза', 'срезов'])}` : ''}</button>`, 'После отправки статус семантики станет «В мониторинге»'); },
-      click: (e, c) => { const op = c('[data-copen]'); if (op) { const r = rows[+op.dataset.copen]; r.open = !r.open; return renderModal(); } const dv = c('[data-cdev]'); if (dv) { const [i, v] = dv.dataset.cdev.split(':'); rows[+i].device = v; return renderModal(); } if (c('[data-csend]')) send(); },
+          <td><select data-csched="${i}">${selOpts(Object.entries(SCHEDULES), r.schedule)}</select></td>` : '<td colspan="3" style="color:var(--muted);font-size:12px">Настройки мониторинга не меняются — ключи добавятся к уже отслеживаемым</td>'}</tr>`).join('')}</tbody></table></div>`
+        + mf(`<button class="btn" data-mclose>${left ? 'Отмена' : 'Закрыть'}</button>${left ? `<button class="btn primary" data-csend ${on ? '' : 'disabled'}>Добавить в crab${on ? ` · ${on} ${pl(on, ['срез', 'среза', 'срезов'])}` : ''}</button>` : ''}`, left ? 'Статус семантики не меняется' : 'Все срезы уже добавлены. Повторную отправку изменений сделаем позже'); },
+      click: (e, c) => { const dv = c('[data-cdev]'); if (dv) { const [i, v] = dv.dataset.cdev.split(':'); rows[+i].device = v; return renderModal(); } if (c('[data-csend]')) send(); },
       change: e => { const d = e.target.dataset, v = e.target.value; if (d.con != null) rows[+d.con].on = e.target.checked; if (d.ctarget != null) rows[+d.ctarget].target = v; if (d.cdepth != null) rows[+d.cdepth].depth = +v; if (d.csched != null) rows[+d.csched].schedule = v; renderModal(); },
       input: e => { const d = e.target.dataset; if (d.cname != null) rows[+d.cname].name = e.target.value; } });
   }
@@ -4599,7 +4648,7 @@ const SEM = (() => {
   /* --- мелкие окна редактора --- */
   function openAddKeys(gid) {
     const S = ED, g = gid ? S.st.groups[gid] : null, top = [...S.ix.slices.entries()].sort((a, b) => b[1] - a[1])[0];
-    const M = { text: '', engine: g ? g.engine : top ? top[0].split(':')[0] : 'google', geo: g ? g.geo : top ? top[0].split(':')[1] : 'CZ', kind: primaryKind(S.st) };
+    const M = { text: '', engine: g ? g.engine : top ? top[0].split(':')[0] : 'google', geo: g ? g.geo : top ? top[0].split(':')[1] : 'cs-CZ', kind: primaryKind(S.st) };
     const kinds = () => [...new Set([...S.st.kinds, ...FREQ_ORDER.filter(k => FREQ[k].engine === M.engine)])];
     const save = () => {
       const c = cmdAddKeys(S.st, M.text, { groupId: gid, engine: M.engine, geo: M.geo, kind: M.kind });
@@ -4609,7 +4658,7 @@ const SEM = (() => {
     };
     openModal({ w: 'w2', html: () => mh(g ? `Ключи в группу «${esc(g.name)}»` : 'Ключи во «Входящие»', g ? esc(sliceLabel(sliceOf(g))) : 'Потом их можно разложить по группам') + `<div class="sm-mb">
         <div class="sm-field"><label>Ключи</label><textarea class="sm-ctl" data-akt rows="9" placeholder="casino bonus&#9;1200&#10;free spiny bez vkladu&#9;880" autofocus>${esc(M.text)}</textarea><div class="hint">Один ключ на строку. Частотность — после ключа через Tab или «;». Дубли в срезе пропускаются.</div></div>
-        <div class="sm-row3">${g ? '' : `<div class="sm-field"><label>ПС</label><select class="sm-ctl" data-f="engine">${selOpts(ENG_OPTS, M.engine)}</select></div><div class="sm-field"><label>Гео</label><select class="sm-ctl" data-f="geo">${selOpts(GEO_OPTS, M.geo)}</select></div>`}<div class="sm-field"><label>Частотность — это</label><select class="sm-ctl" data-f="kind">${selOpts(kinds().map(k => [k, FREQ[k].label]), M.kind)}</select></div></div></div>`
+        <div class="sm-row3">${g ? '' : `<div class="sm-field"><label>ПС</label><select class="sm-ctl" data-f="engine">${selOpts(ENG_OPTS, M.engine)}</select></div><div class="sm-field"><label>Язык-гео</label><select class="sm-ctl" data-f="geo">${selOpts(locOpts(M.geo), M.geo)}</select></div>`}<div class="sm-field"><label>Частотность — это</label><select class="sm-ctl" data-f="kind">${selOpts(kinds().map(k => [k, FREQ[k].label]), M.kind)}</select></div></div></div>`
         + mf('<button class="btn" data-mclose>Отмена</button><button class="btn primary" data-save>Добавить</button>'),
       input: e => { if (e.target.dataset.akt != null) M.text = e.target.value; },
       change: e => { const f = e.target.dataset.f; if (f) { M[f] = e.target.value; if (f === 'engine') { if (!kinds().includes(M.kind)) M.kind = kinds()[0]; renderModal(); } } },
@@ -4617,11 +4666,11 @@ const SEM = (() => {
   }
   function openAddGroup(sid) {
     const S = ED, gs = sid ? S.ix.gBySg.get(sid) || [] : Object.values(S.st.groups), cnt = {}; gs.forEach(g => { cnt[sliceOf(g)] = (cnt[sliceOf(g)] || 0) + 1; });
-    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], [e0, g0] = (top ? top[0] : S.slice || 'google:CZ').split(':');
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], [e0, g0] = (top ? top[0] : S.slice || 'google:cs-CZ').split(':');
     const M = { name: '', engine: e0, geo: g0, url: '', sid: sid || '' };
     const save = () => { const c = run(st => cmdAddGroup(st, { name: M.name, sgId: M.sid || null, engine: M.engine, geo: M.geo, url: M.url })); if (c) { closeModal(); setTimeout(() => gotoGroup(c.gid, true), 0); } };
-    openModal({ w: 'w2', html: () => mh('Новая группа', 'Группа — одна страница: одна ПС и одно гео') + `<div class="sm-mb"><div class="sm-field"><label>Название</label><input class="sm-ctl" data-f="name" value="${esc(M.name)}" placeholder="Обычно — главный ключ группы" autofocus></div>
-        <div class="sm-row3"><div class="sm-field"><label>Супергруппа</label><select class="sm-ctl" data-f="sid">${selOpts([['', 'Без супергруппы'], ...Object.values(S.st.sgs).map(s => [s.id, s.name])], M.sid)}</select></div><div class="sm-field"><label>ПС</label><select class="sm-ctl" data-f="engine">${selOpts(ENG_OPTS, M.engine)}</select></div><div class="sm-field"><label>Гео</label><select class="sm-ctl" data-f="geo">${selOpts(GEO_OPTS, M.geo)}</select></div></div>
+    openModal({ w: 'w2', html: () => mh('Новая группа', 'Группа — одна страница: одна ПС и один язык-гео') + `<div class="sm-mb"><div class="sm-field"><label>Название</label><input class="sm-ctl" data-f="name" value="${esc(M.name)}" placeholder="Обычно — главный ключ группы" autofocus></div>
+        <div class="sm-row3"><div class="sm-field"><label>Супергруппа</label><select class="sm-ctl" data-f="sid">${selOpts([['', 'Без супергруппы'], ...Object.values(S.st.sgs).map(s => [s.id, s.name])], M.sid)}</select></div><div class="sm-field"><label>ПС</label><select class="sm-ctl" data-f="engine">${selOpts(ENG_OPTS, M.engine)}</select></div><div class="sm-field"><label>Язык-гео</label><select class="sm-ctl" data-f="geo">${selOpts(locOpts(M.geo), M.geo)}</select></div></div>
         <div class="sm-field"><label>URL <span style="color:var(--muted);font-weight:400">· необязательно</span></label><input class="sm-ctl" data-f="url" value="${esc(M.url)}" placeholder="Пусто — сгенерируем из названия"></div></div>`
         + mf('<button class="btn" data-mclose>Отмена</button><button class="btn primary" data-save>Создать группу</button>'),
       input: e => { const f = e.target.dataset.f; if (f) M[f] = e.target.value; }, change: e => { const f = e.target.dataset.f; if (f) M[f] = e.target.value; }, click: (e, c) => { if (c('[data-save]')) save(); }, enter: save });
@@ -4651,7 +4700,7 @@ const SEM = (() => {
     const candHtml = () => cands().map(g => `<label><input type="checkbox" data-mg="${g.id}">${esc(g.name)}<span class="f">${esc(sgNameOf(S.st, g) || 'Без супергруппы')} · ${kc(g.id)}</span></label>`).join('') || '<div class="empty" style="padding:16px">Нет подходящих групп</div>';
     const save = () => { const c = run(st => cmdMerge(st, [...M.sel], M.target)); if (c) { closeModal(); const t = M.target; setTimeout(() => gotoGroup(t, true), 0); } };
     openModal({ w: 'w2', html: () => { const sel = [...M.sel].map(id => S.st.groups[id]); return mh('Объединить группы', `Срез ${esc(sliceLabel(sl))} · все ключи переедут в одну группу`) + `<div class="sm-mb">
-        ${mixed ? '<div class="sm-note warn">Выделены группы разных срезов — объединить их нельзя: группа всегда — одна ПС и одно гео.</div>' : ''}
+        ${mixed ? '<div class="sm-note warn">Выделены группы разных срезов — объединить их нельзя: группа всегда — одна ПС и один язык-гео.</div>' : ''}
         ${M.pickMode ? `<div class="sm-field"><label>С какими группами объединить</label><input class="sm-ctl" data-mq value="${esc(M.q)}" placeholder="Найти группу" autocomplete="off"><div class="sm-klist" data-mglist style="margin-top:6px;max-height:220px">${candHtml()}</div></div>` : ''}
         <div class="sm-field"><label>Оставить название и URL группы</label>${sel.map(g => `<label class="sm-opt ${M.target === g.id ? 'on' : ''}"><input type="radio" name="mt" data-mt="${g.id}" ${M.target === g.id ? 'checked' : ''}><div><b>${esc(g.name)}</b><span>${nw(kc(g.id), 'key')}${g.url ? ' · ' + esc(g.url) : ' · без URL'}${g.locked ? ' · закреплена' : ''}</span></div></label>`).join('')}</div></div>`
         + mf(`<button class="btn" data-mclose>Отмена</button><button class="btn primary" data-save ${M.sel.size >= 2 && !mixed ? '' : 'disabled'}>Объединить ${M.sel.size >= 2 ? nw(M.sel.size, 'group') : ''}</button>`, 'Метки групп объединятся'); },
@@ -4704,7 +4753,7 @@ const SEM = (() => {
     SemAPI.get(id).then(data => {
       if (tok !== edTok || !edRoot) return;
       if (!data) { edRoot.innerHTML = '<div class="sm-empty"><b>Семантика не найдена</b>Возможно, она удалена или у вас нет доступа · <span class="link" data-semlist>к списку семантик</span></div>'; return; }
-      ED = edState(id, data, embed); readEdHash(); renderEd(); refreshCrab();
+      ED = edState(id, data, embed); readEdHash(); renderEd();
     });
   }
   function unmountEditor(clearHash) {
@@ -4714,6 +4763,16 @@ const SEM = (() => {
     ED = null; edRoot = null; DRAGS = null;
   }
   const projSems = pid => allIds().map(id => srv(id)).filter(s => s && !s.meta.archived && (s.meta.projects || []).some(x => x.id === pid));
+  function projBarHtml(p, list, pick) {   // панель над редактором во вкладке проекта; «Добавить в crab» — только отсюда
+    const cur = list.find(s => s.id === pick), link = cur ? (cur.meta.projects.find(x => x.id === p.id) || {}).mode : null;
+    const recs = cur ? crabRecs(cur.meta, p.id) : [], sl = cur ? [...new Set(Object.values(cur.state.groups).map(sliceOf))] : [], left = sl.filter(sk => !recs.some(r => r.slice === sk)).length;
+    const mark = recs.length ? `<span class="sm-crab" title="${esc(crabTip(recs))}"><span class="dot"></span>в crab: ${recs.map(r => esc(r.slice.split(':')[1])).join(', ')} · v${Math.max(...recs.map(r => r.version))} · ${esc(fmtDate(recs[recs.length - 1].at.slice(0, 10)))}</span>` : '';
+    return `<span style="color:var(--muted);font-size:12px">Семантика проекта · ${link === 'copy' ? 'копия для проекта' : 'общая с модулем «Семантика»'}</span>
+        ${list.length > 1 ? `<div class="seg">${list.map(s => `<button class="${s.id === pick ? 'on' : ''}" data-projsem="${p.id}:${s.id}">${esc(s.meta.name)}</button>`).join('')}</div>` : ''}${mark}
+        <span style="flex:1"></span><span class="link" data-semopen="${pick}" style="font-size:12.5px">Открыть в модуле →</span><button class="btn" data-projattach="${p.id}">${IC.link} Привязать ещё</button><button class="btn" data-soon="extend">${IC.spark} Расширить семантику <span class="sm-soon" style="margin-left:4px">Скоро</span></button>
+        <button class="btn ${left ? 'primary' : ''}" data-projcrab="${p.id}:${pick}" title="${left ? 'Разово добавить группы и ключи в мониторинг crab этого проекта' : 'Все срезы уже добавлены в crab'}">${IC.crab} ${left ? 'Добавить в crab' : 'Добавлено в crab'}</button>`;
+  }
+  function refreshProjBar(pid) { const host = document.querySelector(`.sm-proj[data-pid="${pid}"]`), bar = host && host.querySelector('[data-projbar]'), p = projectById(pid); if (bar && p) bar.innerHTML = projBarHtml(p, projSems(pid), +host.dataset.sem); }
   function mountProject(container, p, head) {
     const list = projSems(p.id), saved = store.get('sem.proj.' + p.id, null), pick = list.some(s => s.id === saved) ? saved : list[0] ? list[0].id : null;
     const host = container.querySelector(`.sm-proj[data-pid="${p.id}"]`);
@@ -4722,11 +4781,8 @@ const SEM = (() => {
       if (edRoot && host.contains(edRoot)) { if (ACTIVE !== edApi) ACTIVE = edApi; return; }
     }
     if (ACTIVE === edApi || ED || edRoot) unmountEditor(true);
-    const cur = pick && list.find(s => s.id === pick), link = cur ? (cur.meta.projects.find(x => x.id === p.id) || {}).mode : null;
     container.innerHTML = head + `<div class="sm-proj" data-pid="${p.id}" data-sem="${pick ?? ''}" data-n="${list.length}">${pick ? `
-      <div class="sm-sub" style="margin-bottom:12px"><span style="color:var(--muted);font-size:12px">Семантика проекта · ${link === 'copy' ? 'копия для проекта' : 'общая с модулем «Семантика»'}</span>
-        ${list.length > 1 ? `<div class="seg">${list.map(s => `<button class="${s.id === pick ? 'on' : ''}" data-projsem="${p.id}:${s.id}">${esc(s.meta.name)}</button>`).join('')}</div>` : ''}
-        <span style="flex:1"></span><span class="link" data-semopen="${pick}" style="font-size:12.5px">Открыть в модуле →</span><button class="btn" data-projattach="${p.id}">${IC.link} Привязать ещё</button><button class="btn" data-soon="extend">${IC.spark} Расширить семантику <span class="sm-soon" style="margin-left:4px">Скоро</span></button></div><div data-semhost></div>`
+      <div class="sm-sub" style="margin-bottom:12px" data-projbar>${projBarHtml(p, list, pick)}</div><div data-semhost></div>`
       : `<div class="card"><div class="sm-empty"><b>К проекту не привязана семантика</b>Привяжите готовую семантику из модуля «Семантика» или загрузите файл по шаблону — семантика создастся и сразу привяжется к проекту.
         <div class="btns"><button class="btn primary" data-projattach="${p.id}">${IC.link} Привязать семантику</button><button class="btn" data-projimport="${p.id}">${IC.upload} Загрузить файл</button><button class="btn" data-soon="extend">${IC.spark} Расширить семантику проекта <span class="sm-soon" style="margin-left:4px">Скоро</span></button></div></div></div>`}</div>`;
     if (pick) mountEditor(container.querySelector('[data-semhost]'), pick, { embed: p.id });
@@ -4742,6 +4798,7 @@ const SEM = (() => {
     const ps = c('[data-projsem]'); if (ps) { const [pid, sid] = ps.dataset.projsem.split(':').map(Number); store.set('sem.proj.' + pid, sid); return go({}); }
     const pa = c('[data-projattach]'); if (pa) return openPickSem(+pa.dataset.projattach);
     const pim = c('[data-projimport]'); if (pim) return openImport({ projectId: +pim.dataset.projimport, fromProject: true });
+    const pc = c('[data-projcrab]'); if (pc) { const [pid, sid] = pc.dataset.projcrab.split(':').map(Number); return openProjCrab(pid, sid); }
     const sn = c('[data-soon]'); if (sn) return openSoon(sn.dataset.soon);
   });
   window.SemAPI = SemAPI;   // для разработчика: SemAPI доступен из консоли
